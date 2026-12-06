@@ -7,12 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>손진헌의모험V3</title>
 <script>
-  // [화면 꺼짐 방지] 1순위: Screen Wake Lock API / 2순위: 안 보이는 무음 영상을 반복 재생
-  // (파일을 직접 열었을 때처럼 Wake Lock 이 막힌 환경에서는 영상 방식이 대신 화면을 유지함)
+  // [화면 꺼짐 방지] Screen Wake Lock API (https 주소에서 열었을 때 동작)
   (function () {
-    let lock = null, asking = false, video = null;
-    const NOSLEEP_WEBM = 'data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAALCEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggKs7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYha/eyHRjxAlJyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAvrwgDgibCBQLqBQJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYha/eyHRjxAlGfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnVBB+eBAKOqgQAAgPACAJ0BKkAAQAAARwiFhYiFhIgCAgAGcDxCYAqyIPcwAP7/q1CAo5aBAMgA0QEAARAQABgAGFgv9AAIjoAAo5aBAZAA0QEAARAQABgAGFgv9AAIjoAAo5aBAlgA0QEAARAQABgAGFgv9AAIjoAAo5aBAyAA0QEAARAQABgAGFgv9AAIjoAAo5aBA+gA0QEAARAQABgAGFgv9AAIjoAAo5aBBLAA0QEAARAQABgAGFgv9AAIjoAAo5aBBXgA0QEAARAQFGAAYWC/0AAiOgAAo5aBBkAA0QEAARAQABgAGFgv9AAIjoAAo5aBBwgA0QEAARAQABgAGFgv9AAIjoAAHFO7a5G7j7OBALeK94EB8YIBn/CBAw==';
-    const NOSLEEP_MP4 = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAOMbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAArZ0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAQAAABAAAAAAIubWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAUABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAAB2W1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAZlzdGJsAAAAwXN0c2QAAAAAAAAAAQAAALFhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAN2F2Y0MBZAAK/+EAGmdkAAqscgREJsBEAAADAAQAAAMAKDxIlhGAAQAGaOhDssiw/fj4AAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAAA00AAANNAAAABhzdHRzAAAAAAAAAAEAAAAKAAAIAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAOGN0dHMAAAAAAAAABQAAAAEAABAAAAAAAQAAUAAAAAABAAAgAAAAAAMAAAAAAAAABAAACAAAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAoAAAABAAAAPHN0c3oAAAAAAAAAAAAAAAoAAALhAAAADAAAAAwAAAAMAAAADAAAAAwAAAAMAAAADAAAAAwAAAAMAAAAFHN0Y28AAAAAAAAAAQAAA7wAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAADVW1kYXQAAAK8BgX//7jcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MTYgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MzoweDEzMyBtZT11bWggc3VibWU9MTAgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0yNCBjaHJvbWFfbWU9MSB0cmVsbGlzPTIgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBzdGl0Y2hhYmxlPTEgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTggYl9weXJhbWlkPTIgYl9hZGFwdD0yIGJfYmlhcz0wIGRpcmVjdD0zIHdlaWdodGI9MSBvcGVuX2dvcD0wIHdlaWdodHA9MiBrZXlpbnQ9MjUwIGtleWludF9taW49NSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTYwIHJjPWNyZiBtYnRyZWU9MSBjcmY9NDAuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAB1liIEAC//+5UXmWR1nwhL0y4CQ2L0VqjudueBLgQAAAAhBmgkti/8BMQAAAAhBnhCHET8sIQAAAAgBnhgmi/87oAAAAAgBnhhGi/87oQAAAAgBnhhmi/87oQAAAAgBnhitS/87oQAAAAgBnhjNS/87oQAAAAgBnhjtS/87oAAAAAgBnhkNS/87oA==';
+    let lock = null, asking = false;
     async function acquire() {
       if (!('wakeLock' in navigator) || lock || asking || document.visibilityState !== 'visible') return;
       asking = true;
@@ -22,30 +19,11 @@
       } catch (e) { lock = null; }
       asking = false;
     }
-    function playVideo() {
-      if (document.visibilityState !== 'visible' || !document.body) return;
-      if (!video) {
-        video = document.createElement('video');
-        video.setAttribute('playsinline', '');
-        video.setAttribute('webkit-playsinline', '');
-        video.setAttribute('aria-hidden', 'true');
-        video.muted = true; video.loop = true; video.defaultMuted = true;
-        video.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;';
-        const w = document.createElement('source'); w.src = NOSLEEP_WEBM; w.type = 'video/webm';
-        const m = document.createElement('source'); m.src = NOSLEEP_MP4; m.type = 'video/mp4';
-        video.appendChild(w); video.appendChild(m);
-        document.body.appendChild(video);
-      }
-      if (video.paused) { const pr = video.play(); if (pr && pr.catch) pr.catch(() => {}); }
-    }
-    async function keepAwake() {
-      await acquire();
-      if (!lock) playVideo();
-    }
-    keepAwake();
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
-    // 영상 재생은 사용자 터치가 있어야 허용되므로 터치/키 입력 때마다 시도
-    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, keepAwake, { passive: true }));
+    acquire();
+    // 앱 전환/잠금 후 돌아오면 자동 해제되므로 다시 요청
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') acquire(); });
+    // 첫 터치/키 입력 때도 시도 (처음 요청이 막혔을 경우 대비)
+    ['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, acquire, { passive: true }));
   })();
 
   // [성능] 매 프레임 같은 글자를 다시 쓰면 모바일에서 레이아웃이 반복 계산됨 -> 값이 같으면 건너뜀
@@ -141,7 +119,6 @@
     width: 100%;
     height: 100%;
     z-index: 1;
-    image-rendering: pixelated;
   }
   .ff-window {
     background: rgba(0, 0, 0, 0.7);
@@ -201,12 +178,12 @@
   #minimap-box > #status { color: #ffffff; line-height: 16px; }
   #status #coords { color: #ffffff; }
   /* 고양이 버프: 우측 하단, 스태미나 게이지 라인에 맞춤 */
-  #cat-buff-text, #drop-buff-text {
+  #cat-buff-text, #drop-buff-text, #stat-buff-text {
     position: absolute;
     right: clamp(8px, calc(50% - 175px), 36px);
     bottom: 14px;
     z-index: 12;
-    font-size: 11px;
+    font-size: 9.35px; /* 11px의 85% */
     font-weight: 800;
     line-height: 14px;
     color: #ffffff;
@@ -216,6 +193,9 @@
   }
   /* 드랍률 버프: 고양이 버프 텍스트 바로 위 한 줄(같은 우측 정렬/폰트, 줄 간격 14px) */
   #drop-buff-text { bottom: 28px; }
+  /* 능력치 버프(상점 구매 시에만 표시): 드랍률 버프 바로 위 한 줄 */
+  #stat-buff-text { bottom: 42px; display: none; }
+  #stat-buff-text.show { display: block; }
   /* pre-line 이 HTML 줄바꿈까지 빈 줄로 만들어 간격이 벌어졌음 -> 처치/골드 줄만 pre-line */
   #status { white-space: normal; }
   #coords { white-space: pre-line; text-align: right; }
@@ -403,6 +383,7 @@
   #settings-icon-btn:active {
     transform: translateX(calc(-50% + var(--btn-ox))) scale(0.95);
   }
+  #bag-modal,
   #skill-modal,
   #shop-modal,
   #settings-modal {
@@ -417,12 +398,15 @@
     display: none;
     pointer-events: auto;
   }
+  #bag-modal.open,
   #skill-modal.open,
   #shop-modal.open,
   #settings-modal.open {
     display: block;
   }
-  #holy-thunder-popup {
+  #shop-buff-popup,
+  #holy-thunder-popup,
+  #bag-item-popup {
     position: absolute;
     inset: 0;
     z-index: 30;
@@ -433,10 +417,14 @@
     background: rgba(0, 0, 0, 0.7);
     cursor: pointer;
   }
-  #holy-thunder-popup.show {
+  #shop-buff-popup.show,
+  #holy-thunder-popup.show,
+  #bag-item-popup.show {
     display: flex;
   }
-  #holy-thunder-popup-box {
+  #shop-buff-popup-box,
+  #holy-thunder-popup-box,
+  #bag-item-popup-box {
     min-width: 220px;
     max-width: 82%;
     padding: 18px 20px;
@@ -450,12 +438,15 @@
     line-height: 1.65;
     pointer-events: none;
   }
-  #holy-thunder-popup-title {
+  #shop-buff-popup-title,
+  #holy-thunder-popup-title,
+  #bag-item-popup-title {
     margin-bottom: 7px;
     color: #fde68a;
     font-size: 20px;
     font-weight: 900;
   }
+  #shop-buff-purchase-button,
   #holy-thunder-purchase-button,
   #triple-arrow-purchase-button,
   #bash-purchase-button,
@@ -489,6 +480,7 @@
     box-shadow: inset 0 0 0 2px #1f2937, 0 4px 14px rgba(0, 0, 0, 0.85);
     font-size: 25px;
   }
+  #shop-buff-purchase-button:active,
   #holy-thunder-purchase-button:active,
   #triple-arrow-purchase-button:active,
   #bash-purchase-button:active,
@@ -499,6 +491,71 @@
   #diamond-refill-attack-purchase-button:active,
   #shincheonji-explosion-purchase-button:active {
     transform: scale(0.96);
+  }
+  /* 능력치 십자 파라메터 팝업 */
+  .stat-popup {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.7);
+    cursor: pointer;
+  }
+  .stat-popup.show { display: flex; }
+  .stat-popup-box {
+    width: 292px;
+    max-width: 88%;
+    padding: 14px 12px 12px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid var(--stat-c, #ef4444);
+    border-radius: 7px;
+    box-shadow: inset 0 0 0 2px var(--stat-c, #ef4444), 0 5px 18px rgba(0, 0, 0, 0.9);
+    color: #ffffff;
+    text-shadow: 1px 1px #000;
+    pointer-events: none;
+  }
+  .stat-popup-portrait {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 6px;
+    background: #000;
+    border: 2px solid var(--stat-c, #ef4444);
+    border-radius: 6px;
+    box-shadow: none;
+    image-rendering: pixelated;
+  }
+  .stat-popup-title {
+    margin-bottom: 4px;
+    color: var(--stat-c, #ef4444);
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .stat-popup-desc {
+    margin: 0 0 6px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    -webkit-text-stroke: 0;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  }
+  .stat-popup-svg { display: block; width: 100%; height: auto; }
+  .stat-popup-wrap { position: relative; }
+  .stat-popup-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    -webkit-text-stroke: 0;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
   }
   #triple-arrow-popup,
   #bash-popup,
@@ -561,6 +618,12 @@
     line-height: 1.65;
     pointer-events: none;
   }
+  /* 가방 아이템 / 상점 팝업 제목은 흰색 */
+  #bag-item-popup-title,
+  #shop-buff-popup-title {
+    color: #ffffff;
+  }
+  #bag-item-popup-title { white-space: pre-line; }
   #triple-arrow-popup-title,
   #bash-popup-title,
   #riding-tucson-popup-title,
@@ -584,6 +647,7 @@
   #shincheonji-explosion-purchase-button {
     margin: 14px auto 0;
   }
+  #prereq-message,
   #gold-insufficient-message,
   #coupon-message {
     position: absolute;
@@ -599,6 +663,7 @@
     white-space: nowrap;
     pointer-events: none;
   }
+  #prereq-message.show,
   #gold-insufficient-message.show,
   #coupon-message.show {
     display: block;
@@ -618,27 +683,31 @@
     align-items: center;
     gap: 26px;
   }
-  #volume-row {
+  #volume-row,
+  .deco-row {
     width: 100%;
     display: flex;
     align-items: center;
     gap: 12px;
   }
-  #volume-label {
+  #volume-label,
+  .deco-label {
     flex: none;
     font-size: 17px;
     font-weight: 900;
     color: #ffffff;
     white-space: nowrap;
   }
-  #volume-slider {
+  #volume-slider,
+  .deco-slider {
     position: relative;
     flex: 1;
     height: 36px;
     touch-action: none;
     cursor: pointer;
   }
-  #volume-line {
+  #volume-line,
+  .deco-line {
     position: absolute;
     left: 0;
     right: 0;
@@ -651,12 +720,14 @@
     box-shadow: inset 0 0 0 1px #1f2937;
     overflow: hidden;
   }
-  #volume-fill {
+  #volume-fill,
+  .deco-fill {
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, #1d4ed8, #93c5fd);
   }
-  #volume-handle {
+  #volume-handle,
+  .deco-handle {
     position: absolute;
     top: 50%;
     left: 100%;
@@ -669,10 +740,12 @@
     border: 2px solid #ffffff;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
   }
-  #volume-slider.dragging #volume-handle {
+  #volume-slider.dragging #volume-handle,
+  .deco-slider.dragging .deco-handle {
     background: linear-gradient(180deg, #fef9c3, #eab308);
   }
-  #volume-value {
+  #volume-value,
+  .deco-value {
     flex: none;
     width: 34px;
     text-align: right;
@@ -756,6 +829,8 @@
   #coupon-message {
     z-index: 50;
   }
+  #bag-member-icons,
+  #shop-member-icons,
   #skill-member-icons {
     position: absolute;
     top: var(--pop-pad, 16px);
@@ -774,6 +849,7 @@
     align-items: center;
     gap: 8px;
   }
+  .bag-slot,
   .skill-member-icon,
   .skill-member-sub-icon {
     width: 92px;
@@ -786,6 +862,37 @@
     border-radius: 7px;
     box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.55), 0 3px 9px rgba(0, 0, 0, 0.7);
   }
+  #bag-member-icons, #shop-member-icons { flex-wrap: wrap; gap: 8px; width: 292px; }
+  .bag-slot { background: rgba(0, 0, 0, 0.35); }
+  .bag-slot-gray { background: #4b5563; cursor: pointer; }
+  #shop-member-icons .bag-slot-gray { cursor: default; }
+  #shop-member-icons .bag-slot-gray:first-child { cursor: pointer; }
+  #shop-member-icons .bag-slot-gray:nth-child(2) { cursor: pointer; }
+  #shop-member-icons .bag-slot { position: relative; }
+  #shop-member-icons .bag-slot-gray svg { width: 52px; height: 52px; margin-bottom: 16px; }
+  #shop-member-icons .skill-member-gold-label { bottom: 5px; z-index: 2; font-size: 13px; }
+  #devil-key-popup {
+    position: absolute; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center;
+    padding: 24px; background: rgba(0, 0, 0, 0.7); cursor: pointer;
+  }
+  #devil-key-popup.show { display: flex; }
+  #devil-key-popup-box {
+    min-width: 220px; max-width: 82%; padding: 18px 20px; text-align: center; background: rgba(0, 0, 0, 0.7);
+    border: 2px solid #cbd5e1; border-radius: 7px; box-shadow: inset 0 0 0 2px #1f2937, 0 5px 18px rgba(0, 0, 0, 0.9);
+    color: #ffffff; text-shadow: 1px 1px #000; line-height: 1.65; pointer-events: none;
+  }
+  #devil-key-popup-title { margin-bottom: 7px; color: #ffffff; font-size: 20px; font-weight: 900; }
+  #devil-key-purchase-button {
+    display: block; margin: 14px auto 0; padding: 9px 24px; min-width: 132px; border: 2px solid #cbd5e1; border-radius: 7px;
+    background: rgba(0, 0, 0, 0.7); box-shadow: inset 0 0 0 2px #1f2937, 0 4px 14px rgba(0, 0, 0, 0.85);
+    color: #ffffff; font-family: inherit; font-size: 22px; font-weight: 900; text-shadow: 1px 1px #000;
+    cursor: pointer; pointer-events: auto;
+  }
+  #devil-key-purchase-button:active { transform: scale(0.96); }
+  #reality-return-screen {
+    position: fixed; inset: 0; z-index: 2147483647; display: flex; align-items: center; justify-content: center;
+    background: #000000; color: #ff2424; font-size: 32px; font-weight: 900; text-align: center;
+  }
   .skill-member-icon {
     color: #ffffff;
     font-size: 20px;
@@ -794,6 +901,15 @@
   }
   .skill-member-sub-icon {
     position: relative;
+  }
+  .skill-member-icon { position: relative; }
+  .skill-member-magnifier {
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    filter: drop-shadow(1px 1px 1px #000);
   }
   .skill-member-gold-label {
     position: absolute;
@@ -1012,24 +1128,36 @@
     width: min(224px, calc(100% - 164px));
     height: 81px;              /* 미니맵 세로 높이와 동일 */
     box-sizing: border-box;
-    padding: 6px 7px;          /* 테두리 2 + 안쪽 6 -> 줄 5개(13px) 딱 맞음 */
+    padding: 6px 7px;          /* 안쪽 높이 65px = 고정 제목 1줄(11px) + 대사 5줄(10.8px) */
     z-index: 10;
     overflow: hidden;
     pointer-events: none;
     background: rgba(0, 0, 0, 0.7);
   }
+  #chat-title {
+    height: 11px;
+    line-height: 11px;
+    font-size: 9px;
+    font-weight: 800;
+    text-align: center;
+    color: #9ca3af;
+    white-space: nowrap;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+  }
   #chat-log {
-    height: 100%;
+    height: 54px;              /* 대사 5줄 x 10.8px (제목 줄 아래에서만 스크롤) */
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     overflow: hidden;
   }
   .chat-line {
-    flex: 0 0 13px;
-    height: 13px;
-    line-height: 13px;
-    font-size: 11px;
+    flex: 0 0 10.8px;
+    height: 10.8px;
+    line-height: 10.8px;
+    font-size: 9.5px;
     font-weight: 700;
     color: #e5e7eb;
     white-space: nowrap;
@@ -1087,8 +1215,9 @@
     </div>
   </div>
   <div id="drop-buff-text">💰 드랍률 버프(1일)</div>
+  <div id="stat-buff-text">⬆️ 능력치 버프(3분)</div>
   <div id="cat-buff-text">🐱 고양이 버프(7일)</div>
-  <div id="chat-box" class="ff-window" aria-label="채팅창"><div id="chat-log"></div></div>
+  <div id="chat-box" class="ff-window" aria-label="채팅창"><div id="chat-title">﹡캐릭터는 또 다른 나입니다.﹡</div><div id="chat-log"></div></div>
   <div id="party-recruit" aria-label="파티원 목록"></div>
   <div id="banner" class="ff-window">코넬리아 어둠의 고대 수해</div>
   <div id="region-popup" class="ff-window"></div>
@@ -1105,6 +1234,17 @@
   <button type="button" id="settings-icon-btn" class="ff-window" aria-label="설정">설정</button>
   <div id="skill-hud-modal-anchor" style="display:none"></div>
   <div id="shop-modal" class="ff-window" role="dialog" aria-label="상점창">
+    <div id="shop-member-icons">
+      <div class="bag-slot bag-slot-gray"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 56V32M8 38l6-7 6 7"/><path d="M32 56V8M26 15l6-7 6 7"/><path d="M50 56V20M44 27l6-7 6 7"/></g></svg><span class="skill-member-gold-label">(100G)</span></div>
+      <div class="bag-slot bag-slot-gray" id="devil-key-slot"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" transform="rotate(45 32 32)"><circle cx="32" cy="15" r="8"/><path d="M32 23v35M32 46h8M32 54h6"/></g></svg><span class="skill-member-gold-label">(50000G)</span></div>
+      <div class="bag-slot"></div>
+      <div class="bag-slot"></div>
+      <div class="bag-slot"></div>
+      <div class="bag-slot"></div>
+      <div class="bag-slot"></div>
+      <div class="bag-slot"></div>
+      <div class="bag-slot"></div>
+    </div>
   </div>
   <div id="settings-modal" class="ff-window" role="dialog" aria-label="설정창">
     <div id="settings-inner">
@@ -1115,6 +1255,22 @@
           <div id="volume-handle"></div>
         </div>
         <div id="volume-value">100</div>
+      </div>
+      <div class="deco-row">
+        <div class="deco-label">혈당</div>
+        <div class="deco-slider" role="slider" aria-label="혈당" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80">
+          <div class="deco-line"><div class="deco-fill" style="width:80%"></div></div>
+          <div class="deco-handle" style="left:80%"></div>
+        </div>
+        <div class="deco-value">80</div>
+      </div>
+      <div class="deco-row">
+        <div class="deco-label">혈압</div>
+        <div class="deco-slider" role="slider" aria-label="혈압" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35">
+          <div class="deco-line"><div class="deco-fill" style="width:35%"></div></div>
+          <div class="deco-handle" style="left:35%"></div>
+        </div>
+        <div class="deco-value">35</div>
       </div>
       <button type="button" id="coupon-open-button">쿠폰입력</button>
     </div>
@@ -1127,33 +1283,70 @@
     </div>
   </div>
   <div id="coupon-message"></div>
+  <div id="bag-modal" class="ff-window" role="dialog" aria-label="가방창">
+    <div id="bag-member-icons">
+      <div class="bag-slot bag-slot-gray" data-item="0"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18h48v9a5 5 0 0 0 0 10v9H8v-9a5 5 0 0 0 0-10z"/><path d="M42 18v4M42 28v4M42 38v4"/><path d="M16 29h16M16 36h10"/></g></svg></div>
+      <div class="bag-slot bag-slot-gray" data-item="1"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="26" width="13" height="30" rx="3"/><rect x="16" y="12" width="24" height="14" rx="2"/><path d="M40 12l9-5v24l-9-5z"/><path d="M53 13h6M54 19h7M53 25h6"/><path d="M22 36h1"/></g><text x="62" y="62" text-anchor="end" font-size="13" font-weight="800" font-family="sans-serif" fill="#fff">x3</text></svg></div>
+      <div class="bag-slot bag-slot-gray" data-item="2"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 24h26l4 30H15z"/><path d="M24 24c0-7 3-11 8-11s8 4 8 11"/><path d="M29 24l-4-6M35 24l4-6"/><path d="M27 38c2 3 8 3 10 0"/></g></svg></div>
+      <div class="bag-slot bag-slot-gray" data-item="3"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" transform="rotate(45 32 32)"><path d="M32 3l8 9v28H24V12z"/><path d="M18 40h28M32 40v13"/><circle cx="32" cy="57" r="3"/></g></svg></div>
+      <div class="bag-slot bag-slot-gray" data-item="4"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 24Q10 26 5 8M32 24Q54 26 59 8"/><path d="M5 8L32 42L59 8"/><rect x="29" y="22" width="6" height="34" rx="2"/><path d="M27 13l5-9 5 9M32 13V42"/><path d="M25 57h14M32 46v7"/></g></svg></div>
+      <div class="bag-slot bag-slot-gray" data-item="5"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" transform="rotate(45 32 32)"><rect x="29" y="22" width="6" height="38" rx="3"/><path d="M32 2l3.5 7.5L43 13l-7.5 3.5L32 24l-3.5-7.5L21 13l7.5-3.5z"/></g></svg></div>
+      <div class="bag-slot bag-slot-gray" data-item="6"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M25 6h14M27 6v16L14 46a8 8 0 0 0 7 12h22a8 8 0 0 0 7-12L37 22V6"/><path d="M19 40h26"/><circle cx="28" cy="49" r="1.6"/><circle cx="37" cy="46" r="1.2"/></g></svg></div>
+      <div class="bag-slot"></div>
+      <div class="bag-slot"></div>
+      <div class="bag-slot"></div>
+      <div class="bag-slot"></div>
+      <div class="bag-slot"></div>
+    </div>
+  </div>
   <div id="skill-modal" class="ff-window" role="dialog" aria-label="스킬창">
     <div id="skill-member-icons">
       <div class="skill-member-column">
-        <div class="skill-member-icon skill-member-red">손진헌</div>
-        <div class="skill-member-sub-icon skill-member-red"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M18 34V19c0-3 5-3 5 0v10-15c0-4 6-4 6 0v14-17c0-4 6-4 6 0v17-13c0-4 6-4 6 0v17l4-5c3-4 8 0 5 4L39 51c-2 3-5 5-9 5h-4c-5 0-8-3-9-7l-5-12c-1-3 3-6 6-3l4 5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="skill-member-gold-label">300G</span></div>
-        <div class="skill-member-sub-icon skill-member-red"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 38l4-12h36l7 12v10H9z"/><path d="M17 26l5-9h18l7 9M8 38h48M16 48a5 5 0 1 0 10 0M38 48a5 5 0 1 0 10 0"/></g></svg><span class="skill-member-gold-label">1000G</span></div>
+        <div class="skill-member-icon skill-member-red">손진헌<svg class="skill-member-magnifier" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15 15l6 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <div class="skill-member-sub-icon skill-member-red"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="3.3"><rect x="14" y="8" width="34" height="30" rx="8"/><path d="M22.5 8v16M31 8v16M39.5 8v16M14 24h34"/><path d="M10 26h24a5 5 0 0 1 0 10H20A10 10 0 0 1 10 26z"/><path d="M20 38v14h22V38"/></g></svg><span class="skill-member-gold-label">300G</span></div>
+        <div class="skill-member-sub-icon skill-member-red"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="3.3"><path d="M6 42V34Q6 31 9 30L16 28L23 18H41L49 28L55 30Q58 31 58 34V42H52A7 7 0 0 0 38 42H26A7 7 0 0 0 12 42Z"/><path d="M24 21H31V28H19ZM34 21H40L46 28H34Z"/><circle cx="19" cy="42" r="4.5"/><circle cx="45" cy="42" r="4.5"/><path d="M55 34h3"/></g></svg><span class="skill-member-gold-label">1000G</span></div>
         <div class="skill-member-sub-icon skill-member-red"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 28c0-10 6-17 14-17s14 7 14 17v6c0 9-6 16-14 16s-14-7-14-16v-6z"/><path d="M18 29c-3 0-4 3-4 5s1 5 4 5M46 29c3 0 4 3 4 5s-1 5-4 5"/><path d="M25 18c3-2 7-2 10 0M24 31h4M36 31h4M27 40c3 2 7 2 10 0"/></g></svg><span class="skill-member-gold-label">1500G</span></div>
       </div>
       <div class="skill-member-column">
-        <div class="skill-member-icon skill-member-green">정재훈</div>
+        <div class="skill-member-icon skill-member-green">정재훈<svg class="skill-member-magnifier" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15 15l6 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
         <div class="skill-member-sub-icon skill-member-green"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 49L43 18M12 49l12-2-2-12M24 49L49 24M24 49l12-2-2-12M36 49L55 30M36 49l12-2-2-12"/><path d="M39 14l8-5-1 9M45 20l8-5-1 9M51 26l8-5-1 9"/></g></svg><span class="skill-member-gold-label">300G</span></div>
-        <div class="skill-member-sub-icon skill-member-green"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M5 34c10-2 14-13 22-19 4-3 8-2 10 1 6-3 11 0 11 5 7 0 10 6 6 11-8 10-19 18-31 19-8 1-14-5-18-17z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 34l17 2 12 9M26 15l5 15 16-9M37 16l2 14 15 1" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="skill-member-gold-label">1000G</span></div>
+        <div class="skill-member-sub-icon skill-member-green"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="3"><g><path d="M30 27C38 18 52 15 62 19L57 27L56 23L50 32L48 28L43 37L41 33L35 40L30 38"/></g><g transform="translate(64 0) scale(-1 1)"><path d="M30 27C38 18 52 15 62 19L57 27L56 23L50 32L48 28L43 37L41 33L35 40L30 38"/></g><path d="M27 55H37L32 41Z"/><circle cx="32" cy="20" r="5"/><path d="M30 23L32 30L34 23"/></g></svg><span class="skill-member-gold-label">1000G</span></div>
         <div class="skill-member-sub-icon skill-member-green"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="20,14 44,14 54,27 32,51 10,27"/><line x1="10" y1="27" x2="54" y2="27"/><polyline points="20,14 25,27 32,51 39,27 44,14"/><polyline points="25,27 32,14 39,27"/></g></svg><span class="skill-member-gold-label">1500G</span></div>
       </div>
       <div class="skill-member-column">
-        <div class="skill-member-icon skill-member-yellow">임원호</div>
+        <div class="skill-member-icon skill-member-yellow">임원호<svg class="skill-member-magnifier" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15 15l6 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
         <div class="skill-member-sub-icon skill-member-yellow"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M36 6L17 35h13l-3 23 21-32H35z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span class="skill-member-gold-label">300G</span></div>
-        <div class="skill-member-sub-icon skill-member-yellow"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 31l13 13c3 3 7-1 4-4L20 29M51 31L38 44c-3 3-7-1-4-4l10-11"/><path d="M20 29l-5-8c-2-4 3-7 6-3l6 7M44 29l5-8c2-4-3-7-6-3l-6 7M26 25l6 7 6-7M26 44l6 7 6-7"/></g></svg><span class="skill-member-gold-label">1000G</span></div>
+        <div class="skill-member-sub-icon skill-member-yellow"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="3"><path d="M22 36V16A2.5 2.5 0 0 1 27 16V10A2.5 2.5 0 0 1 32 10A2.5 2.5 0 0 1 37 10V16A2.5 2.5 0 0 1 42 16V36L46 42V54H18V42Z"/><path d="M27 16V34M32 10V34M37 16V34"/><path d="M46 42Q41 42 40 47"/></g></svg><span class="skill-member-gold-label">1000G</span></div>
         <div class="skill-member-sub-icon skill-member-yellow"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M28 10h8v24h14v8H36v12h-8V42H14v-8h14V10z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="skill-member-gold-label">1500G</span></div>
       </div>
+    </div>
+  </div>
+  <div id="bag-item-popup" aria-label="가방 아이템 설명 팝업">
+    <div id="bag-item-popup-box">
+      <div id="bag-item-popup-title"></div>
+      <div id="bag-item-popup-body"></div>
+    </div>
+  </div>
+  <div id="shop-buff-popup" aria-label="능력치 상승 상점 팝업">
+    <div id="shop-buff-popup-box">
+      <div id="shop-buff-popup-title">공격/이동/치명타 상승</div>
+      <div>지속시간 3분</div>
+      <button type="button" id="shop-buff-purchase-button">구매하기</button>
+    </div>
+  </div>
+  <div id="devil-key-popup" aria-label="악마의 열쇠 팝업">
+    <div id="devil-key-popup-box">
+      <div id="devil-key-popup-title">???</div>
+      <div>여긴 어디 나는 누구</div>
+      <div>"그는 대답하지 않을 것이다."</div>
+      <button type="button" id="devil-key-purchase-button">구매하기</button>
     </div>
   </div>
   <div id="holy-thunder-popup" aria-label="홀리썬더 설명 팝업">
     <div id="holy-thunder-popup-box">
       <div id="holy-thunder-popup-title">홀리썬더</div>
       <div>전기요금 고지서가 걱정되는 밤</div>
-      <div>(좁은 범위 마법공격)</div>
+      <div>(좁은 범위 공격)</div>
       <button type="button" id="holy-thunder-purchase-button">구입하기</button>
     </div>
   </div>
@@ -1222,6 +1415,7 @@
     </div>
   </div>
   <div id="gold-insufficient-message">골드부족!</div>
+  <div id="prereq-message">이전 단계의 스킬이 필요 합니다.</div>
   <div id="stamina-hud" aria-label="스태미너 게이지">
     <div id="stamina-label">스태미너 <span id="stamina-num">30</span>/30</div>
     <div id="stamina-bar-track">
@@ -1269,6 +1463,11 @@
       switch (name) {
         case 'brightness': return c => { c[0] = clamp01(c[0] * n); c[1] = clamp01(c[1] * n); c[2] = clamp01(c[2] * n); };
         case 'contrast': return c => { for (let i = 0; i < 3; i++) c[i] = clamp01((c[i] - 0.5) * n + 0.5); };
+        case 'blue-tint': return c => { // 기절한 캐릭터 몸에 덮는 파란 색(#0050ff, 불투명도 0.8)과 같은 색감
+          c[0] = clamp01(c[0] * 0.2);
+          c[1] = clamp01(c[1] * 0.2 + 0.8 * 0.3137);
+          c[2] = clamp01(c[2] * 0.2 + 0.8);
+        };
         case 'red-tint': return c => {
           const lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
           c[0] = clamp01(0.30 + lum * 0.85);
@@ -1497,6 +1696,7 @@
   const $ = id => document.getElementById(id);
 
   let W = 800, H = 600, now = 0, last = performance.now();
+  let RES = 1; // 캔버스 해상도 배율 (고해상도 폰 선명도, 최대 1.5배로 제한해 프레임 보호)
   let currentHorizonY = 240;
   let loopStarted = false;
   let introActive = true;
@@ -1559,15 +1759,20 @@
   const BASH_RANGE = 130; // 배쉬 도약 사정거리
 
   let catBuffTimer = 0;
+  let shopBuffTimer = 0; // 상점 능력치 상승 버프 남은 시간(초) - 3분
+  const SHOP_BUFF_DURATION = 180;
   let catBuffCooldown = 25.0;
   const CAT_BUFF_DURATION = 5.0;
   const CAT_BUFF_COOLDOWN = 25.0;
   const buffWaves = [];
   const aoeBursts = [];
+  const rockBursts = []; // 보스/엘리트 3x3 기절공격: 땅에서 솟아오르는 바위
   const bashSlamFx = []; // 모발 토탈 프로텍션 중 배쉬 적중 시: 역십자가 충돌 파편/모래 이펙트
   const eliteStunZones = [];
   const mobileProtectionWaves = [];
   const dyingMonsters = [];
+  const MONSTER_DEATH_LIE = 0.3;  // 옆으로 누운 채 잠깐 유지(초)
+  const MONSTER_DEATH_SINK = 1.0; // 바닥 속으로 스르륵 내려가며 페이드아웃(초)
   const coins = [];
 
   let warriorNoHitTimer = 0;
@@ -1609,14 +1814,17 @@
     const h = Math.floor(rect.height || window.innerHeight || 600);
     const safeW = w > 0 ? w : 800;
     const safeH = h > 0 ? h : 600;
-    if (canvas.width !== safeW || canvas.height !== safeH) {
-      W = canvas.width = safeW;
-      H = canvas.height = safeH;
+    // W/H 는 기존처럼 '화면 CSS 크기(논리 좌표)'를 유지하고, 실제 캔버스 픽셀만 RES 배로 키운다.
+    RES = Math.min(window.devicePixelRatio || 1, 1.5);
+    const bufW = Math.round(safeW * RES), bufH = Math.round(safeH * RES);
+    if (canvas.width !== bufW || canvas.height !== bufH) {
+      canvas.width = bufW;
+      canvas.height = bufH;
       ctx.imageSmoothingEnabled = false;
-    } else {
-      W = safeW;
-      H = safeH;
     }
+    W = safeW;
+    H = safeH;
+    ctx.setTransform(RES, 0, 0, RES, 0, 0);
   }
   window.addEventListener('resize', resize);
   if (typeof ResizeObserver !== 'undefined' && wrapper) {
@@ -1815,6 +2023,43 @@
   const pet = { name: '흰고양이', x: party[2].x + 28, y: party[2].y - 18, dir: 'down', walk: 0, skillFlash: 0 };
   const camera = { x: party[0].x - 45, y: party[0].y - 10 };
 
+  // [성능-격자] 화면 근처 오브젝트만 골라 보기 (나무/바위/잡초 전체를 매 프레임 훑지 않음)
+  // false 로 바꾸면 예전처럼 전체 순회 (화면은 어느 쪽이든 동일)
+  const OBJ_GRID_ON = true;
+  const OBJ_GRID = 96;
+  let objGridCells = null, objGridW = 0, objGridH = 0, objGridCount = -1;
+  const objNearBufA = new Int32Array(objects.length + 8);
+  const objNearBufB = new Int32Array(objects.length + 8);
+  function objGridBuild() {
+    objGridW = Math.ceil(MW * T / OBJ_GRID) + 1;
+    objGridH = Math.ceil(MH * T / OBJ_GRID) + 1;
+    objGridCells = new Array(objGridW * objGridH);
+    objGridCount = objects.length;
+    for (let i = 0; i < objects.length; i++) {
+      const o = objects[i];
+      const gx = Math.min(objGridW - 1, Math.max(0, Math.floor(o.x / OBJ_GRID)));
+      const gy = Math.min(objGridH - 1, Math.max(0, Math.floor(o.y / OBJ_GRID)));
+      const k = gy * objGridW + gx;
+      (objGridCells[k] || (objGridCells[k] = [])).push(i);
+    }
+  }
+  // 카메라 기준 540 x 460 안의 오브젝트 번호를 buf 에 담고 개수를 돌려줌 (sorted: 원래 순서대로 정렬)
+  function gatherNearObjects(buf, sorted) {
+    if (!objGridCells || objGridCount !== objects.length) objGridBuild();
+    const gx0 = Math.max(0, Math.floor((camera.x - 540) / OBJ_GRID)), gx1 = Math.min(objGridW - 1, Math.floor((camera.x + 540) / OBJ_GRID));
+    const gy0 = Math.max(0, Math.floor((camera.y - 460) / OBJ_GRID)), gy1 = Math.min(objGridH - 1, Math.floor((camera.y + 460) / OBJ_GRID));
+    let n = 0;
+    for (let gy = gy0; gy <= gy1; gy++) {
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const c = objGridCells[gy * objGridW + gx];
+        if (!c) continue;
+        for (let i = 0; i < c.length; i++) buf[n++] = c[i];
+      }
+    }
+    if (sorted && n > 1) buf.subarray(0, n).sort(); // 숫자 정렬: 예전과 같은 그리는 순서 유지
+    return n;
+  }
+
   function getMountainProximityScale() {
     const leader = party[0];
     const dCenter1 = Math.hypot(leader.x - 146 * T, leader.y - 27 * T);
@@ -1884,7 +2129,7 @@
     const mix = (v, to) => Math.round(v + (to - v) * k);
     let rr = mix(r, 2), gg = mix(g, 5), bb = mix(b, 7);
     if (litLevel > 0) { // 손전등 빛: 연한 주황색으로 살짝 물들임
-      const lt = (litLevel / 8) * 0.34;
+      const lt = (litLevel / 8) * 0.45;
       rr = Math.round(rr + (255 - rr) * lt);
       gg = Math.round(gg + (158 - gg) * lt);
       bb = Math.round(bb + (72 - bb) * lt);
@@ -1915,18 +2160,22 @@
 
   function getHorizonShadeFactor(screenY) {
     const safeH = H > 0 ? H : 600;
-    const fadeSpan = Math.max(155, (safeH - currentHorizonY) * 0.68);
+    const fadeSpan = Math.max(155, (safeH - currentHorizonY) * 0.68) * 0.7; // 어둠 폭 30% 축소 (배경 어둠과 동일)
     const distFromHorizon = Math.max(0, screenY - currentHorizonY);
     const t = Math.max(0, Math.min(1, 1 - distFromHorizon / fadeSpan));
     return Math.pow(t, 1.25) * 0.94;
   }
 
+  // 건물이 납작하지 않고 깊이가 있는 덩어리처럼 보이도록, 건물 사방으로 통과 불가 영역을 넓힘 (셀 단위)
+  const LANDMARK_BACK_CELLS = 2;  // 뒤쪽(화면 위)
+  const LANDMARK_FRONT_CELLS = 2; // 앞쪽(화면 아래)
+  const LANDMARK_SIDE_CELLS = 2;  // 좌우
   function hitsLandmarkBox(x, y, pad = 2) {
     for (const l of landmarks) {
-      const left = l.x - l.w * 0.52 - pad;
-      const right = l.x + l.w * 0.52 + pad;
-      const top = l.y - l.d * 0.85 - pad;
-      const bottom = l.y + l.d * 0.28 + pad;
+      const left = l.x - l.w * 0.52 - LANDMARK_SIDE_CELLS * T - pad;
+      const right = l.x + l.w * 0.52 + LANDMARK_SIDE_CELLS * T + pad;
+      const top = l.y - l.d * 0.85 - LANDMARK_BACK_CELLS * T - pad;
+      const bottom = l.y + l.d * 0.28 + LANDMARK_FRONT_CELLS * T + pad;
       if (x > left && x < right && y > top && y < bottom) return true;
     }
     return false;
@@ -2196,7 +2445,7 @@
   const RESPAWN_DELAY = 300.0; // 일반 몬스터 재등장 시간 300초
   const ELITE_RESPAWN_DELAY = 60.0; // 엘리트 몬스터 재등장 시간 1분
   const BOSS_RESPAWN_DELAY = 300.0;
-  const MAX_MONSTER_COUNT = 70;
+  const MAX_MONSTER_COUNT = 120;
   const MAX_BOSS_COUNT = 3;
 
   // 보스 체력 30% 미만 분노 상태: 공격력 +30%, 공격속도 +20%
@@ -2330,6 +2579,7 @@
     buffWaves.length = 0;
     aoeBursts.length = 0;
     bashSlamFx.length = 0;
+    rockBursts.length = 0;
     eliteStunZones.length = 0;
 
     startCampfireMusic();
@@ -2354,7 +2604,7 @@
     const campSlots = [
       { obj: party[0], ox: -64, oy: 16, dir: 'up-right' },
       { obj: party[1], ox: 64, oy: 16, dir: 'up-left' },
-      { obj: party[2], ox: 0, oy: 78, dir: 'up' },
+      { obj: party[2], ox: 0, oy: 112, dir: 'up' },
       { obj: pet, ox: 0, oy: -68, dir: 'down' }
     ];
     for (const s of campSlots) {
@@ -2373,7 +2623,7 @@
       s.obj.dir = s.dir;
     }
     if (eagleCampSleeping) {
-      eagleCampPos = { x: campfirePos.x + 0, y: campfirePos.y - 112 };
+      eagleCampPos = { x: campfirePos.x + 64 + 50, y: campfirePos.y + 16 }; // 정재훈 바로 옆
     }
     if (tucsonCampSleeping) {
       tucsonCampPos = { x: campfirePos.x - 112, y: campfirePos.y + 18 };
@@ -2428,35 +2678,55 @@
       const mainMob = createSingleMonster(id, x, y, undefined, false, false, forceElite);
       monsters.push(mainMob);
 
-      // 일반 몬스터의 약 20% 가 3~6마리 군집을 이룸 (종류 혼합 가능, 서로 겹치지 않게 배치)
-      if (!mainMob.elite && Math.random() < 0.055) {
-        const groupSize = 3 + Math.floor(Math.random() * 4);
-        const followers = groupSize - 1;
-        const placed = [{ x, y }];
-        const baseAng = Math.random() * Math.PI * 2;
-        for (let k = 0; k < followers; k++) {
-          if (monsters.length >= MAX_MONSTER_COUNT - reserve) break;
-          let fx = 0, fy = 0, ok = false, offX = 0, offY = 0;
-          for (let attempt = 0; attempt < 10 && !ok; attempt++) {
-            const ang = baseAng + (k / followers) * Math.PI * 2 + (attempt ? (Math.random() - 0.5) * 0.7 : 0);
-            const rad = 34 + attempt * 5;
-            offX = Math.cos(ang) * rad;
-            offY = Math.sin(ang) * rad;
-            fx = x + offX;
-            fy = y + offY;
-            ok = walkable(fx, fy) && placed.every(q => Math.hypot(q.x - fx, q.y - fy) >= 26);
-          }
-          if (!ok) continue;
-          const base = Math.random() < 0.5
-            ? (types.find(t => t.kind === mainMob.kind) || types[0])
-            : types[Math.floor(Math.random() * types.length)];
-          const sub = createSingleMonster(nextMonsterId++, fx, fy, { ...base, hp: Math.round(base.hp / 2) }, true);
-          sub.leaderId = mainMob.id;
-          sub.clusterOffX = offX;
-          sub.clusterOffY = offY;
-          monsters.push(sub);
-          placed.push({ x: fx, y: fy });
+      return true;
+    }
+    return false;
+  }
+
+  // ===== 무리 몬스터: 대장 1마리 + 졸개 3~6마리(체력 80%, 종류 혼합). 엘리트/보스는 무리에서 제외 =====
+  const GROUP_RATIO = 0.70;          // 전체 일반 몬스터 중 무리 비율
+  const GROUP_RESPAWN_DELAY = 300.0; // 무리가 전멸한 뒤 재생성까지 시간(초) — 100% 재생성
+  const groupRespawnQueue = [];
+  function spawnGroup() {
+    const reserve = bossRespawnQueue.length;
+    const room = MAX_MONSTER_COUNT - reserve - monsters.length;
+    if (room < 4) return false; // 대장 1 + 졸개 최소 3
+    const followers = Math.min(3 + Math.floor(Math.random() * 4), room - 1);
+    for (let a = 0; a < 120; a++) {
+      const gx = 24 + Math.floor(Math.random() * (MW - 44));
+      const gy = 16 + Math.floor(Math.random() * (MH - 32));
+      const x = (gx + 0.5) * T, y = (gy + 0.5) * T;
+      if (!isGoodMonsterSpawn(x, y) || Math.hypot(x - party[0].x, y - party[0].y) < 190) continue;
+      if (campfireActive && (Math.hypot(x - campfirePos.x, y - campfirePos.y) < 340 || Math.hypot(x - pet.x, y - pet.y) < 260)) continue;
+      const leader = createSingleMonster(nextMonsterId++, x, y, undefined, true);
+      leader.groupId = leader.id;
+      monsters.push(leader);
+      const placed = [{ x, y }];
+      const baseAng = Math.random() * Math.PI * 2;
+      let made = 0;
+      for (let k = 0; k < followers; k++) {
+        let fx = 0, fy = 0, ok = false, offX = 0, offY = 0;
+        for (let attempt = 0; attempt < 10 && !ok; attempt++) {
+          const ang = baseAng + (k / followers) * Math.PI * 2 + (attempt ? (Math.random() - 0.5) * 0.7 : 0);
+          const rad = 34 + attempt * 5;
+          offX = Math.cos(ang) * rad;
+          offY = Math.sin(ang) * rad;
+          fx = x + offX;
+          fy = y + offY;
+          ok = walkable(fx, fy) && placed.every(q => Math.hypot(q.x - fx, q.y - fy) >= 26);
         }
+        if (!ok) continue;
+        const base = Math.random() < 0.5
+          ? (types.find(t => t.kind === leader.kind) || types[0])
+          : types[Math.floor(Math.random() * types.length)];
+        const sub = createSingleMonster(nextMonsterId++, fx, fy, { ...base, hp: Math.round(base.hp * 0.8) }, true);
+        sub.leaderId = leader.id;
+        sub.groupId = leader.id;
+        sub.clusterOffX = offX;
+        sub.clusterOffY = offY;
+        monsters.push(sub);
+        placed.push({ x: fx, y: fy });
+        made++;
       }
       return true;
     }
@@ -2464,6 +2734,11 @@
   }
 
   for (let b = 0; b < MAX_BOSS_COUNT; b++) spawnBoss();
+  // 게임 시작: 전체 일반 몬스터의 20% 를 무리로 먼저 생성한 뒤 나머지를 단독 몬스터로 채움
+  {
+    const groupTarget = Math.ceil((MAX_MONSTER_COUNT - MAX_BOSS_COUNT) * GROUP_RATIO);
+    for (let i = 0; i < 100 && monsters.filter(m => m.groupId !== undefined).length < groupTarget; i++) spawnGroup();
+  }
   for (let i = 0; i < 400 && monsters.length < MAX_MONSTER_COUNT; i++) spawn(nextMonsterId++);
 
   function queueRespawn(elite = false) {
@@ -2534,6 +2809,11 @@
       coinDropSound();
     }
 
+    if (m.groupId !== undefined) {
+      // 무리 몬스터: 개별 재생성 없음. 무리가 전멸하면 100% 새 무리(종류/마릿수 랜덤) 재생성
+      if (!monsters.some(o => o.groupId === m.groupId)) groupRespawnQueue.push({ timer: GROUP_RESPAWN_DELAY });
+      return;
+    }
     queueRespawn(m.elite);
   }
 
@@ -2651,7 +2931,7 @@
       bgmGain.gain.value = 12.5;
       bgmGain.connect(masterGain);
       campfireGain = audio.createGain();
-      campfireGain.gain.value = 12.5;
+      campfireGain.gain.value = 18.75; // 12.5 x 1.5
       campfireGain.connect(masterGain);
       sfxGain = audio.createGain();
       sfxGain.gain.value = 2.5;
@@ -2995,7 +3275,7 @@
       const a = getAudio();
       if (!a) return;
       // 효과음이 묻히지 않는 음량
-      const volume = 0.09;
+      const volume = 0.2;
       if (introMusicSource) {
         introMusicGain.gain.setTargetAtTime(volume, a.currentTime, 0.15);
         return;
@@ -3073,7 +3353,7 @@
       if (a.state === 'suspended') a.resume().catch(() => {});
       if (campfireGain) {
         campfireGain.gain.cancelScheduledValues(a.currentTime);
-        campfireGain.gain.setTargetAtTime(12.5, a.currentTime, 0.08);
+        campfireGain.gain.setTargetAtTime(18.75, a.currentTime, 0.08);
       }
       if (campfireWindSource) { try { campfireWindSource.stop(); } catch (e) {} }
       campfireWindSource = null;
@@ -3274,8 +3554,8 @@
     filter.frequency.setValueAtTime(2600, t);
     filter.Q.value = 0.7;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.105, t + 0.18);
-    g.gain.setValueAtTime(0.095, t + 1.45);
+    g.gain.linearRampToValueAtTime(0.015, t + 0.18); // 기존 볼륨에서 약 86% 줄임 (0.105 -> 0.015). 더 줄이려면 이 숫자들을 낮추면 됨
+    g.gain.setValueAtTime(0.0135, t + 1.45);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 2.05);
     o.connect(filter);
     filter.connect(g);
@@ -3392,6 +3672,17 @@
     sfxTone(2793.83, 0.09, 'triangle', 0.020, 0.03);
     sfxTone(2349.32, 0.08, 'sine', 0.018, 0.08);
     sfxTone(3135.96, 0.12, 'sine', 0.015, 0.13);
+  }
+  function shopCoinJingleSound() {
+    // 짤그랑! 동전 소리 (크게 한 번)
+    const v = 0.11;
+    sfxTone(2637.02, 0.55, 'triangle', v, 0.00);
+    sfxTone(3520.00, 0.50, 'sine', v, 0.00);
+    sfxTone(4186.01, 0.42, 'sine', v * 0.8, 0.02);
+    sfxTone(5274.04, 0.34, 'sine', v * 0.6, 0.035);
+    sfxTone(3136.00, 0.45, 'triangle', v * 0.9, 0.07);
+    sfxTone(4698.64, 0.38, 'sine', v * 0.7, 0.085);
+    sfxTone(6271.93, 0.28, 'sine', v * 0.4, 0.10);
   }
   function coinPickupSound() { sfxTone(987.77, .09, 'sine', .016, 0); sfxTone(1318.51, .14, 'triangle', .016, .05); }
 
@@ -3920,14 +4211,14 @@
       const lines = wrapBubbleText(shownText, maxBubbleTextW);
 
       ctx.save();
-      ctx.font = b.instant ? 'bold 11px sans-serif' : '11px sans-serif';
+      ctx.font = 'bold 11px sans-serif'; // 선명하게: 일반/스킬 말풍선 모두 굵게
       let textW = 0;
       for (const line of lines) textW = Math.max(textW, ctx.measureText(line).width);
       const boxW = Math.max(44, textW + 16);
       const boxH = lines.length * 14 + 10;
       const headOffset = (b.name === '흰고양이' ? 24 : 50) * scale;
-      const bx = Math.max(6, Math.min((W || 800) - boxW - 6, p.x - boxW / 2));
-      const by = Math.max(6, p.y - headOffset - boxH);
+      const bx = Math.round(Math.max(6, Math.min((W || 800) - boxW - 6, p.x - boxW / 2)));
+      const by = Math.round(Math.max(6, p.y - headOffset - boxH));
 
       if (b.instant) {
         const blink = 0.35 + 0.65 * Math.abs(Math.sin(now * 16));
@@ -3944,7 +4235,7 @@
         ctx.fillStyle = '#ffffff';
       } else {
         ctx.globalAlpha = b.life < 0.5 ? Math.max(0, b.life / 0.5) : 1;
-        ctx.fillStyle = 'rgba(4, 8, 16, 0.88)';
+        ctx.fillStyle = 'rgba(4, 8, 16, 0.95)';
         ctx.strokeStyle = b.borderColor || bubbleBorderColors[b.name] || '#ffffff';
         ctx.lineWidth = 1;
         drawRoundedRect(ctx, bx, by, boxW, boxH, 5);
@@ -3955,8 +4246,13 @@
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.95)';
       for (let i = 0; i < lines.length; i++) {
-        ctx.fillText(lines[i], bx + boxW / 2, by + 5 + i * 14);
+        const tx = Math.round(bx + boxW / 2), ty = Math.round(by + 5 + i * 14);
+        ctx.strokeText(lines[i], tx, ty); // 검정 외곽선으로 글자 또렷하게
+        ctx.fillText(lines[i], tx, ty);
       }
       ctx.restore();
     }
@@ -4157,11 +4453,135 @@
     stunSound();
   }
 
+  function rockBurstSound() {
+    // "쿠왕!" : 땅이 갈라지는 묵직한 '쿠' + 바위가 솟구치며 터지는 '왕'
+    playNoiseBurst(0.40, 'lowpass', 520, 40, 1.2, 0.15, 0);
+    sfxTone(58, 0.34, 'sine', 0.12, 0);
+    sfxTone(88, 0.22, 'triangle', 0.08, 0.01);
+    playNoiseBurst(0.55, 'bandpass', 1500, 160, 1.8, 0.11, 0.08);
+    sfxTone(130, 0.45, 'sawtooth', 0.06, 0.09);
+    sfxTone(98, 0.60, 'sawtooth', 0.05, 0.12);
+    sfxTone(46, 0.70, 'sine', 0.11, 0.10);
+    playNoiseBurst(0.30, 'highpass', 4800, 1200, 1.1, 0.06, 0.14);
+  }
+
+  function spawnRockBurst(cx, cy, half) {
+    const debris = [];
+    for (let i = 0; i < 13; i++) {
+      const ang = (i / 13) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+      const spd = (40 + Math.random() * 120) * 0.5;
+      debris.push({
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd * 0.55,
+        vz: (120 + Math.random() * 170) * 0.5,
+        size: (3 + Math.random() * 4.6) * 0.5,
+        rot: Math.random() * Math.PI * 2,
+        rotSpd: (Math.random() - 0.5) * 16,
+        shade: i % 3
+      });
+    }
+    const dust = [];
+    for (let i = 0; i < 14; i++) {
+      const ang = (i / 14) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+      dust.push({ vx: Math.cos(ang) * (30 + Math.random() * 70), vy: Math.sin(ang) * (16 + Math.random() * 36), r: 8 + Math.random() * 10, grow: 14 + Math.random() * 18 });
+    }
+    // 바위 윤곽(꼭대기가 들쑥날쑥한 큰 바위 덩어리): 폭 1 기준 좌표
+    const pts = [[-0.50, 0], [-0.52, -0.38], [-0.34, -0.74], [-0.18, -0.66], [-0.08, -1.02], [0.10, -0.80], [0.26, -0.96], [0.40, -0.52], [0.52, -0.30], [0.50, 0]];
+    rockBursts.push({ x: cx, y: cy, half, t: 0, life: 1.4, debris, dust, pts, seed: Math.random() * 10 });
+    rockBurstSound();
+  }
+
+  function drawRockBursts() {
+    for (const r of rockBursts) {
+      const t = r.t;
+      if (t >= r.life) continue;
+      const p = project(r.x, r.y);
+      const pl = project(r.x - r.half, r.y), pr = project(r.x + r.half, r.y);
+      const rw = Math.max(20, Math.abs(pr.x - pl.x) * 0.95); // 3x3 칸 폭
+      const rh = rw * 1.05;                                 // 바위 높이
+      const riseT = 0.24, holdEnd = 0.95, sinkEnd = 1.3;
+      let lift;
+      if (t < riseT) { const k = t / riseT; lift = 1 - Math.pow(1 - k, 3); lift *= 1 + 0.08 * Math.sin(k * Math.PI); }
+      else if (t < holdEnd) lift = 1 + 0.012 * Math.sin((t - riseT) * 50) * (1 - (t - riseT) / (holdEnd - riseT));
+      else lift = Math.max(0, 1 - Math.pow((t - holdEnd) / (sinkEnd - holdEnd), 2));
+      lift *= 0.8; // 끝까지 올라오지 않고 바위 아랫부분이 땅속에 묻힌 채로 유지
+      const alpha = t > sinkEnd ? Math.max(0, 1 - (t - sinkEnd) / (r.life - sinkEnd)) : 1;
+      const ry = rw * 0.22;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // 땅 갈라짐 + 그림자
+      ctx.fillStyle = 'rgba(20, 12, 6, 0.55)';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, rw * 0.62, ry * 1.1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0b0603'; ctx.lineWidth = Math.max(1, 1.6 * p.scale);
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2 + r.seed;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + Math.cos(a) * rw * 0.62, p.y + Math.sin(a) * ry * 1.15);
+        ctx.stroke();
+      }
+      // 바위 본체: 땅 아래는 잘라내 땅속에서 솟는 느낌
+      ctx.save();
+      ctx.beginPath(); ctx.rect(p.x - rw, p.y - rh * 2.4, rw * 2, rh * 2.4 + ry * 0.3); ctx.clip();
+      ctx.translate(p.x, p.y + (1 - lift) * rh * 1.05);
+      const P = r.pts.map(q => [q[0] * rw, q[1] * rh]);
+      ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]);
+      for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0], P[i][1]);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(-rw * 0.5, -rh, rw * 0.5, 0);
+      g.addColorStop(0, '#a8a29e'); g.addColorStop(0.5, '#78716c'); g.addColorStop(1, '#44403c');
+      ctx.fillStyle = g; ctx.fill();
+      ctx.lineJoin = 'round'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = Math.max(1.2, 1.8 * p.scale); ctx.stroke();
+      // 면(음영) + 균열 + 하이라이트
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath(); ctx.moveTo(P[4][0], P[4][1]); ctx.lineTo(P[5][0], P[5][1]); ctx.lineTo(P[8][0], P[8][1]); ctx.lineTo(P[9][0], P[9][1]); ctx.lineTo(P[4][0] + rw * 0.06, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(9,13,22,0.7)'; ctx.lineWidth = Math.max(1, 1.2 * p.scale);
+      ctx.beginPath();
+      ctx.moveTo(P[4][0], P[4][1]); ctx.lineTo(-rw * 0.06, -rh * 0.62); ctx.lineTo(rw * 0.04, -rh * 0.4); ctx.lineTo(-rw * 0.08, -rh * 0.16);
+      ctx.moveTo(P[6][0], P[6][1]); ctx.lineTo(rw * 0.22, -rh * 0.55); ctx.lineTo(rw * 0.3, -rh * 0.3);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(254,249,195,0.55)'; ctx.lineWidth = Math.max(1, 1.4 * p.scale);
+      ctx.beginPath(); ctx.moveTo(P[2][0] + rw * 0.02, P[2][1] + rh * 0.04); ctx.lineTo(P[3][0], P[3][1] + rh * 0.02); ctx.lineTo(P[4][0] - rw * 0.03, P[4][1] + rh * 0.06); ctx.stroke();
+      ctx.restore();
+
+      // 모래먼지
+      const dAlpha = Math.max(0, 1 - t / r.life);
+      for (const d of r.dust) {
+        const dx = p.x + d.vx * t * p.scale, dy = p.y + d.vy * t * p.scale - 5 * t * 20 * p.scale * 0.3;
+        const rad = (d.r + d.grow * t) * p.scale;
+        ctx.globalAlpha = dAlpha * 0.5;
+        const gg = ctx.createRadialGradient(dx, dy, 0, dx, dy, rad);
+        gg.addColorStop(0, 'rgba(200,170,120,0.85)'); gg.addColorStop(1, 'rgba(150,120,80,0)');
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(dx, dy, rad, 0, Math.PI * 2); ctx.fill();
+      }
+      // 돌 파편
+      if (t < 1.15) {
+        const debA = Math.max(0, 1 - t / 1.15);
+        ctx.globalAlpha = debA;
+        const rock = ['#a8a29e', '#78716c', '#d6d3d1'];
+        for (const d of r.debris) {
+          const z = Math.max(0, (d.vz * t - 0.5 * 340 * t * t)) * p.scale;
+          const sz = d.size * p.scale;
+          ctx.save();
+          ctx.translate(p.x + d.vx * t * p.scale, p.y + d.vy * t * p.scale - z);
+          ctx.rotate(d.rot + d.rotSpd * t);
+          ctx.fillStyle = rock[d.shade]; ctx.strokeStyle = '#090d16'; ctx.lineWidth = Math.max(0.8, 0.9 * p.scale);
+          ctx.beginPath();
+          ctx.moveTo(-sz * 0.6, -sz * 0.35); ctx.lineTo(sz * 0.25, -sz * 0.6); ctx.lineTo(sz * 0.65, sz * 0.15); ctx.lineTo(-sz * 0.1, sz * 0.55); ctx.lineTo(-sz * 0.65, sz * 0.2);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
   function triggerEliteStunAoe(centerVictim) {
     if (!centerVictim || !(party.includes(centerVictim) || dummies.includes(centerVictim))) return;
     const cx = centerVictim.x;
     const cy = centerVictim.y;
     const halfBox = T * 1.5;
+    spawnRockBurst(cx, cy, halfBox); // 3x3 솟아오르는 바위 + 돌파편 + 쿠왕! 효과음
     eliteStunZones.push({ x: cx, y: cy, half: halfBox, life: 0.75, maxLife: 0.75 });
     for (const member of [...party, ...dummies]) {
       if (Math.abs(member.x - cx) <= halfBox && Math.abs(member.y - cy) <= halfBox) {
@@ -4174,6 +4594,8 @@
   const BOSS_RAGE_STUN_INTERVAL = 10; // 초
   const BOSS_RAGE_STUN_HALF = T * 6;  // 12칸 / 2
   function triggerBossRageStun(boss) {
+    // 십자가 낙하와 같은 돌파편/모래먼지 이펙트 + 콰앙 효과음 (기절 구역 크기에 맞춰 확대)
+    spawnBashSlamFx(boss.x, boss.y, BOSS_RAGE_STUN_HALF / (T * 5), true); // 보스 기절: 붉은 기운이 도는 돌파편
     eliteStunZones.push({ x: boss.x, y: boss.y, half: BOSS_RAGE_STUN_HALF, life: 0.9, maxLife: 0.9 });
     for (const member of [...party, ...dummies]) {
       if (Math.abs(member.x - boss.x) <= BOSS_RAGE_STUN_HALF && Math.abs(member.y - boss.y) <= BOSS_RAGE_STUN_HALF) {
@@ -4243,9 +4665,21 @@
     }
   }
 
+  // 상점 버프 화살표 (SPEED UP! 글자 높이에 맞춘 위쪽 화살표: 흰색 + 얇은 검정 테두리)
+  function drawShopBuffArrow(cx, cy) {
+    // 우측 하단 능력치 버프와 같은 위쪽 화살표 이모지
+    ctx.save();
+    ctx.font = '8px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⬆️', cx, cy);
+    ctx.restore();
+  }
   function applyPartyHit(monster, baseDamage, color = '#fed7aa', life = 0.72, prefix = '-', attacker = '손진헌') {
     if (!monster || !monsters.includes(monster)) return 0;
-    const criticalChance = attacker === '정재훈' ? 0.10 : attacker === '독수리' ? 0.10 : attacker === '임원호' ? 0.03 : 0.07;
+    const shopBuffOn = shopBuffTimer > 0 && (attacker === '손진헌' || attacker === '정재훈' || attacker === '임원호');
+    if (shopBuffOn) baseDamage = baseDamage * 1.05; // 상점 버프: 공격력 +5%
+    const criticalChance = (attacker === '정재훈' ? 0.10 : attacker === '독수리' ? 0.10 : attacker === '임원호' ? 0.03 : 0.07) + (shopBuffOn ? 0.05 : 0); // 치명타 +5%p
     const critical = (attacker === '정재훈' && diamondRefillAttackTimer > 0) || Math.random() < criticalChance;
     const damage = Math.max(1, Math.round(baseDamage * (critical ? 2 : 1)));
     monster.hp -= damage;
@@ -4288,7 +4722,7 @@
   }
 
   // 신천지 익스플로전 역십자가 충돌과 같은 파편/모래먼지 이펙트 + 효과음 (십자가 자체는 없음)
-  function spawnBashSlamFx(cx, cy) {
+  function spawnBashSlamFx(cx, cy, scaleMul = 0.5, red = false) {
     const debris = [];
     for (let i = 0; i < 42; i++) {
       const ang = (i / 42) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
@@ -4316,7 +4750,7 @@
         isGrain: i % 3 === 0
       });
     }
-    bashSlamFx.push({ x: cx, y: cy, t: 0, debris, sandClouds });
+    bashSlamFx.push({ x: cx, y: cy, t: 0, debris, sandClouds, scaleMul, red });
     invertedCrossSlamSound();
   }
 
@@ -4324,7 +4758,8 @@
     const tAfter = fx.t;
     if (tAfter >= 1.35) return;
     const p0 = project(fx.x, fx.y);
-    const BASH_FX_SCALE = 0.5; // 역십자가 충돌 이펙트 대비 크기 50%
+    const BASH_FX_SCALE = fx.scaleMul === undefined ? 0.5 : fx.scaleMul; // 배쉬: 역십자가 대비 50% / 보스 기절: 구역 크기에 맞춤
+    const bold = BASH_FX_SCALE > 0.5 ? 2 : 1; // 큰 이펙트는 십자가 낙하와 같은 굵기
     const p = { x: p0.x, y: p0.y, scale: p0.scale * BASH_FX_SCALE };
     const alpha = 1;
     // 1) 충격파 & 바닥 모래 파동
@@ -4334,12 +4769,12 @@
       ctx.save();
       ctx.globalAlpha = waveAlpha * 0.85;
       ctx.strokeStyle = '#fde68a';
-      ctx.lineWidth = Math.max(1, 1.8 * (1 - waveRatio * 0.6) * p.scale);
+      ctx.lineWidth = Math.max(1, 1.8 * bold * (1 - waveRatio * 0.6) * p.scale);
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, (18 + waveRatio * 135) * p.scale, (9 + waveRatio * 68) * p.scale, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.strokeStyle = '#d6b47c';
-      ctx.lineWidth = Math.max(0.75, 1.3 * (1 - waveRatio * 0.5) * p.scale);
+      ctx.lineWidth = Math.max(0.75, 1.3 * bold * (1 - waveRatio * 0.5) * p.scale);
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, (10 + waveRatio * 95) * p.scale, (5 + waveRatio * 48) * p.scale, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -4354,16 +4789,22 @@
       const sz = Math.max(0, (sc.vz * tAfter - 0.5 * 55 * tAfter * tAfter)) * p.scale;
       if (sc.isGrain) {
         ctx.globalAlpha = sandAlpha * 0.95;
-        const gSize = Math.max(1, 1.6 * p.scale);
-        ctx.fillStyle = '#fef08a';
+        const gSize = Math.max(1, 1.6 * bold * p.scale);
+        ctx.fillStyle = fx.red ? '#fca5a5' : '#fef08a';
         ctx.fillRect(sx - gSize * 0.5, sy - sz - gSize * 0.5, gSize, gSize);
       } else {
         const rad = (sc.radius + sc.grow * tAfter) * p.scale;
         ctx.globalAlpha = sandAlpha * 0.55;
         const sGrad = ctx.createRadialGradient(sx, sy - sz, 0, sx, sy - sz, rad);
-        sGrad.addColorStop(0, 'rgba(232, 198, 134, 0.92)');
-        sGrad.addColorStop(0.55, 'rgba(194, 155, 92, 0.55)');
-        sGrad.addColorStop(1, 'rgba(161, 122, 68, 0)');
+        if (fx.red) {
+          sGrad.addColorStop(0, 'rgba(226, 140, 118, 0.92)');
+          sGrad.addColorStop(0.55, 'rgba(176, 82, 70, 0.55)');
+          sGrad.addColorStop(1, 'rgba(130, 50, 44, 0)');
+        } else {
+          sGrad.addColorStop(0, 'rgba(232, 198, 134, 0.92)');
+          sGrad.addColorStop(0.55, 'rgba(194, 155, 92, 0.55)');
+          sGrad.addColorStop(1, 'rgba(161, 122, 68, 0)');
+        }
         ctx.fillStyle = sGrad;
         ctx.beginPath();
         ctx.arc(sx, sy - sz, rad, 0, Math.PI * 2);
@@ -4376,7 +4817,7 @@
       const debAlpha = Math.max(0, 1 - tAfter / 1.15) * alpha;
       ctx.save();
       ctx.globalAlpha = debAlpha;
-      const rockColors = ['#a8a29e', '#78716c', '#d6d3d1'];
+      const rockColors = fx.red ? ['#b45a4f', '#8f2f2a', '#e0827a'] : ['#a8a29e', '#78716c', '#d6d3d1'];
       for (const d of fx.debris) {
         const dx = d.vx * tAfter * p.scale;
         const dy = d.vy * tAfter * p.scale;
@@ -4387,7 +4828,7 @@
         ctx.rotate(d.rot + (d.rotSpd || 0) * tAfter);
         ctx.fillStyle = rockColors[d.shade || 0];
         ctx.strokeStyle = '#090d16';
-        ctx.lineWidth = Math.max(0.6, 0.6 * p.scale);
+        ctx.lineWidth = Math.max(0.6, 0.6 * bold * p.scale);
         ctx.beginPath();
         ctx.moveTo(-sz * 0.6, -sz * 0.35);
         ctx.lineTo(sz * 0.25, -sz * 0.6);
@@ -4397,7 +4838,7 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#fef9c3';
+        ctx.fillStyle = fx.red ? '#fecaca' : '#fef9c3';
         ctx.fillRect(-sz * 0.25, -sz * 0.35, sz * 0.35, sz * 0.25);
         ctx.restore();
       }
@@ -4507,7 +4948,37 @@
     ['번쩍공주', '#f0f9ff', '#a855f7', '#bae6fd', '#c4b5fd', // 14. 아이템/외형 자랑 (공주체)
       '이 옷 좀 보시어요, 신상이랍니다.|제 장비가 눈부시죠? 오호호.|이 무기, 서버에 몇 없답니다.|머릿결부터 다르지 않나요?|강화 성공한 몸이랍니다.|이 색감, 아무나 소화 못 해요.|다들 제 모자만 쳐다보네요~|반짝임이 곧 저랍니다.|이거 구하느라 고생 좀 했지요.|부러우면 부럽다 하셔요.|오늘 코디는 완벽하답니다.|제 옆에 서면 비교되실 텐데~|이 장식 한 땀 한 땀 보이시나요?|거울 볼 때마다 놀란답니다.|희귀템이라 흠집 나면 안 돼요.|사진 한 장 찍으셔도 좋아요.|제 아이템창은 보물창고랍니다.|걸음마다 광채가 나지요?|이 미모에 장비까지, 어쩌면 좋아.|구경값은 받지 않겠어요. 오호호.|이 어둠에서도 저는 빛나지요.|손전등 없이도 환하지 않나요?|제게 비춰주시면 더 아름답답니다.|진흙은 절대 사양이어요.|몬스터가 제 옷에 침 흘리면 안 되는데.|이 신발, 걷기엔 아깝답니다.|왕실 재단사가 지었답니다. 아마도.|색 조합의 교과서라 불러주세요.|제 머리, 오늘따라 찰랑이지요?|고양이도 제 미모를 아는군요.|그 갑옷, 조금 닦으면 좋겠어요.|패션 조언이 필요하신가요?|특별히 알려드리지요. 반짝이면 됩니다.|전투보다 중요한 건 자태랍니다.|뛰면 머리가 흐트러져요.|제 지팡이... 아니, 장신구 보셨나요?|한정 수량 중 첫 번째랍니다.|감탄은 마음껏 하셔도 좋아요.|눈 부시면 살짝 감으셔요.|빨래는 어떻게 하냐고요? 비밀이어요.|먼지가 묻었나 봐주시겠어요?|어머, 제 반사광에 놀라셨나요?|오늘의 주인공은 역시 저군요.|다음 신상도 기대하셔요.|질투는 피부에 안 좋답니다.|우아함은 타고나는 거랍니다.|이 리본, 각도가 생명이어요.|사냥터에도 품격이 필요하지요.|같이 서는 영광을 드리겠어요.|그럼 안녕히, 눈부신 하루 되셔요.'],
     ['구름일기', '#bfdbfe', '#4f46e5', '#eef2ff', '#6366f1', // 15. 자기 기분 (감성 독백)
-      '오늘은 괜히 기분이 몽글몽글해.|바람이 좋아서 웃음이 나.|왠지 센치한 밤이야.|그냥... 설레는 날이 있잖아.|마음이 솜사탕 같아.|조금 졸리고 많이 행복해.|이유 없이 울적하네.|지금 내 기분은 흐린 뒤 맑음.|콧노래가 절로 나와.|가슴이 두근두근해.|아무것도 안 해도 좋은 기분.|살짝 외로운데 나쁘지 않아.|오늘의 나, 꽤 마음에 들어.|배고파서 감성이 사라졌어.|별 보니까 마음이 차분해져.|괜히 뿌듯한 하루야.|멍하니 있고 싶은 기분이야.|심심한데 그것도 평화롭네.|기분이 구름 위를 걷는 중.|그냥 지금이 좋아.|밤공기가 달콤하게 느껴져.|발걸음이 가벼운 날이야.|갑자기 옛날 생각이 났어.|누군가 보고 싶은 밤이네.|불빛이 따뜻해 보여서 와봤어.|셋이 다니는 거, 좋아 보여.|고양이 보니까 마음이 녹아.|괜히 눈물이 찔끔, 하품이었어.|오늘 일기엔 너희 얘기 쓸래.|조용한데 심장은 시끄러워.|작은 일에도 웃음이 나네.|약간 지쳤지만 괜찮아.|마음에 반딧불이가 켜진 느낌.|이런 밤은 오래 기억날 거야.|코끝이 간질간질한 기분.|나만의 속도로 걷는 중이야.|따뜻한 코코아가 생각나.|별일 없는 게 제일 좋더라.|살짝 들뜬 건 비밀이야.|걱정은 내일의 나한테 맡길래.|바람이 말을 거는 것 같아.|지금 이 순간, 저장하고 싶어.|왠지 좋은 일이 생길 것 같아.|발밑 불빛이 포근해.|혼자였는데 이제 덜 심심해.|마음이 보송보송해졌어.|그냥 인사하고 싶었어.|너희 덕에 기분이 환해졌어.|돌아가면 푹 잘 수 있겠다.|오늘도 수고했어, 우리 모두.']
+      '오늘은 괜히 기분이 몽글몽글해.|바람이 좋아서 웃음이 나.|왠지 센치한 밤이야.|그냥... 설레는 날이 있잖아.|마음이 솜사탕 같아.|조금 졸리고 많이 행복해.|이유 없이 울적하네.|지금 내 기분은 흐린 뒤 맑음.|콧노래가 절로 나와.|가슴이 두근두근해.|아무것도 안 해도 좋은 기분.|살짝 외로운데 나쁘지 않아.|오늘의 나, 꽤 마음에 들어.|배고파서 감성이 사라졌어.|별 보니까 마음이 차분해져.|괜히 뿌듯한 하루야.|멍하니 있고 싶은 기분이야.|심심한데 그것도 평화롭네.|기분이 구름 위를 걷는 중.|그냥 지금이 좋아.|밤공기가 달콤하게 느껴져.|발걸음이 가벼운 날이야.|갑자기 옛날 생각이 났어.|누군가 보고 싶은 밤이네.|불빛이 따뜻해 보여서 와봤어.|셋이 다니는 거, 좋아 보여.|고양이 보니까 마음이 녹아.|괜히 눈물이 찔끔, 하품이었어.|오늘 일기엔 너희 얘기 쓸래.|조용한데 심장은 시끄러워.|작은 일에도 웃음이 나네.|약간 지쳤지만 괜찮아.|마음에 반딧불이가 켜진 느낌.|이런 밤은 오래 기억날 거야.|코끝이 간질간질한 기분.|나만의 속도로 걷는 중이야.|따뜻한 코코아가 생각나.|별일 없는 게 제일 좋더라.|살짝 들뜬 건 비밀이야.|걱정은 내일의 나한테 맡길래.|바람이 말을 거는 것 같아.|지금 이 순간, 저장하고 싶어.|왠지 좋은 일이 생길 것 같아.|발밑 불빛이 포근해.|혼자였는데 이제 덜 심심해.|마음이 보송보송해졌어.|그냥 인사하고 싶었어.|너희 덕에 기분이 환해졌어.|돌아가면 푹 잘 수 있겠다.|오늘도 수고했어, 우리 모두.'],
+    ['부산갈매기', '#0ea5e9', '#075985', '#e0f2fe', '#0c4a6e', // 16. 다른 온라인 게임 (경상도 사투리)
+      '마 요즘 딴 게임 뭐가 재밌노?|내는 어제 신작 게임 깔아봤다 아이가.|이 게임 말고 MMO 뭐 하는 거 있닛꼬?|옆 동네 게임은 그래픽이 억수로 좋더라.|딴 게임 하다 오니까 여기가 또 정이 가네.|그 게임은 사냥터가 억수로 넓다카더라.|니는 다른 게임도 하나? 내는 세 개 한다.|신작 게임 오픈했다는데 해봤나?|거기는 탈것이 억수로 빠르던데 여는 와 이리 느리노.|딴 게임 이벤트가 또 있다 카던데.|내가 하던 게임은 서비스 종료한다 카더라, 우짜노.|그 게임 캐릭터 만들기가 억수로 디테일하다 아이가.|모바일 게임도 요즘 겁나게 잘 나온다 카더라.|거기는 길드전이 억수로 재밌다 카데.|다른 게임에서 만난 형님이 여 오자 캤다.|내는 두 게임 번갈아가며 하는 기 낙이다.|옛날에 하던 게임 다시 돌아갈까 고민 중이다.|딴 게임은 오토 사냥이 되던데 여는 와 안 되노.|니도 한번 딴 데 넘어가 볼래? 재밌다 카더라.|그 게임은 보스가 억수로 크더라 아이가.|거기는 사냥터에 사람이 바글바글하다 카데.|내 친구는 신작 한다고 여 접었다 카더라.|게임 비교해보면 여기가 제일 정겹긴 하다.|딴 게임 광고 보고 혹해가 깔았다 아이가.|거기는 퀘스트가 자동이라 편하긴 하더라.|요즘 나오는 게임은 와 이리 다 비슷비슷하노.|거기는 PK 룰이 완전 다르다 카던데.|신작 베타 테스트 당첨됐다 아이가!|딴 게임 갔다가 레벨 1부터 하니까 눈물 나더라.|거기는 낚시도 있다 카던데, 여는 와 없노.|내는 클래식 서버 나오면 바로 갈 끼다.|그 게임 운영진은 소통을 억수로 잘한다 카데.|딴 게임에서 사귄 친구가 와 이리 보고 싶노.|옆 게임은 업데이트가 억수로 빠르더라.|내는 게임 세 개 계정 다 키운다 아이가.|다른 게임 하다 보면 여가 또 그립더라고.|거기는 던전이 매일 바뀐다 카던데 사실이가?|딴 게임 접속자 수 보니까 억수로 많더라.|내는 신작 나올 때마다 일단 깔고 본다.|그 게임은 의상이 억수로 예뻐서 눈호강한다.|여기랑 비슷한 게임 하나 더 있다 카던데 아나?|딴 게임 하다가 여 오니까 조작이 어색하네.|거기는 거래소가 따로 있다 카더라.|게임 유튜브 보니까 새 게임 나왔더라 아이가.|내는 해외 게임도 좀 한다 아이가, 영어는 모르지만.|딴 게임 출석 체크 하다가 여 늦었다.|마 게임이 이래 많은데 시간이 모자라노.|니 혹시 그 게임 해봤나? 억수로 중독성 있다.|내는 여가 제일 편하다, 딴 데는 복잡해서 안 된다.|딴 게임 갈아타도 결국 돌아오게 되는 기라.'],
+    ['접고싶어요', '#78716c', '#44403c', '#e7e5e4', '#292524', // 17. 게임 접고싶음 (전라도 사투리)
+      '아따, 이 게임 인자 접어불까 싶어라.|요새 겁나게 지쳐부러서 접고잡네잉.|레벨 올리는 것도 인자 징하게 힘들어야.|접속하믄 할 일이 산더미랑께, 거시기하네.|나 이번 달 안에 진짜로 접을라고 한당께.|이 게임 접으믄 시간이 겁나 남을 것인디.|하루하루 숙제만 하다가 하루 다 가부러잉.|재미가 읎어진 건 아닌디, 힘이 부쳐부러.|접는다 접는다 하믄서 또 들어왔네, 나도 참.|캐릭터 삭제하믄 눈물 날 것 같은디 어쩐다냐.|아따, 이 노가다는 언제 끝난다요.|친구들이 다 접어불고 나만 남았당께.|접기 전에 마지막으로 템이나 정리해야겄네.|접어불믄 속은 시원할 텐디 아쉽기도 하고잉.|오늘까지만 하고 접어야지, 어제도 그랬지만.|게임 접고 운동이나 해불까 싶은디.|요새는 접속 버튼 누르기가 겁나게 귀찮아야.|접으려고 계정 팔 데 알아보고 있당께.|이 게임에 쓴 시간이 아깝기도 하고 아쉽기도 하고잉.|진짜로 이번엔 접는당께, 말리지 말랑께.|접고 나믄 허전해서 또 깔 것 같은디 어쩐다냐.|레벨 올릴 때만 재밌었지, 인자는 시들하당께.|이 게임 접고 책이나 읽어볼까 싶소잉.|접는다 하믄 길드원들이 겁나게 붙잡을 것인디.|오늘은 접속만 하고 아무것도 안 해불라요.|인자 게임보단 잠이 좋아졌당께.|아따, 접을 이유는 천 개인디 못 접는 이유가 하나 있네.|옛날엔 밤새도록 했는디 인자는 한 시간도 힘들어야.|접속 안 하믄 허전하고 접속하믄 귀찮고, 이게 무슨 병이다냐.|접는다고 선언해불고 이틀 만에 돌아온 사람이 나여.|게임 인생 접고 현실 인생 살아야 쓰겄는디.|템 다 팔고 접는 게 맞겄지라잉?|이 게임 접으믄 뭐 하고 놀아야 쓰까잉.|인자 정말 졸업할 때가 된 것 같당께.|접고 싶은디 눈앞에 퀘스트가 나를 붙잡네잉.|오늘이 마지막이여, 믿어보랑께.|게임 접고 여행이나 가불까 싶네잉.|다들 어찌 이리 오래 하신다요, 대단하당께.|나는 인자 쉬엄쉬엄 할란다, 접기 직전이여.|접속 시간이 줄어드는 게 눈에 보여부러.|접으면서 마지막 인사를 어찌 해야 쓸지 고민이랑께.|인자 이 게임이 나를 놓아줄랑가 모르겄네.|접는다 해놓고 템 강화하고 있는 나를 보랑께.|한 달만 더 하고 접을란다, 진짜랑께.|게임 접어불믄 인생이 가벼워지겄지라잉.|다른 취미를 찾아야 쓰는디 뭐가 좋을랑가.|접고 싶다 접고 싶다 하믄서 벌써 오 년째랑께.|이번 업데이트 보고 판단해서 접든가 말든가 할라요.|마음속으로는 이미 접었는디 손이 접속하고 있네.|아따, 오늘도 접지 못하고 사냥하러 나와부렀네.'],
+    ['캐스터김', '#16a34a', '#14532d', '#dcfce7', '#052e16', // 18. 축구 야구 (스포츠 중계 캐스터체)
+      '자, 사냥터 한가운데서 경기가 시작됩니다!|오늘 선발은 누가 될까요, 해설위원님?|어제 경기 보셨습니까? 9회 말 역전이었습니다!|골! 골입니다! 믿을 수 없는 중거리슛!|이번 시즌 우리 팀 타선이 아주 뜨겁습니다.|수비 라인이 흔들립니다, 위기입니다!|투수가 마운드에 올라옵니다, 긴장되는 순간입니다!|홈런! 홈런입니다! 담장을 훌쩍 넘어갑니다!|오프사이드냐 아니냐, 비디오 판독 들어갑니다.|이번 월드컵 예선 보셨나요? 아주 치열했습니다.|후반 추가 시간, 아직 승부는 알 수 없습니다.|오늘 선수 컨디션이 아주 좋아 보입니다.|삼진! 삼진입니다! 시원한 헛스윙!|감독의 용병술이 빛을 발하는 순간입니다.|프리킥 찬스, 키커가 공을 내려놓습니다.|도루 성공! 발이 아주 빠른 선수입니다!|이번 주말 경기 예매하셨나요?|연장전 승부차기까지 가는 접전입니다!|공격수가 단독 찬스를 잡았습니다, 슈팅!|오늘의 MVP는 아무래도 저 선수일 것 같습니다.|1회 초부터 점수가 나옵니다, 타격전이 예상됩니다.|골키퍼의 선방! 믿을 수 없는 슈퍼세이브!|이번 이적 시장 소식 들으셨습니까?|만루 찬스입니다, 여기서 한 방이 필요합니다!|자책점 제로, 완벽한 피칭이었습니다.|우리 팀 응원가가 아직도 귓가에 맴돕니다.|감독 교체설이 돌고 있습니다, 어떻게 될까요?|치킨 시켜놓고 야구 보는 게 최고의 낙입니다.|코너킥에 이은 헤딩슛, 아쉽게 빗나갑니다!|더블 플레이로 이닝을 마무리합니다!|이번 시즌 순위 싸움이 아주 흥미롭습니다.|리그 우승 확정까지 단 한 경기 남았습니다!|관중석의 함성이 경기장을 뒤덮습니다!|레전드 선수의 은퇴 경기, 눈물바다가 됐습니다.|심판의 판정에 항의하는 감독, 퇴장입니다!|오늘 경기는 아주 박진감 넘치는 승부였습니다.|몬스터도 일종의 상대 팀이라고 볼 수 있겠죠.|이 사냥터의 승부는 지금부터 시작입니다!|역전의 발판을 마련하는 안타! 안타입니다!|해트트릭입니다! 오늘 경기의 주인공입니다!|방금 그 슬라이딩, 아주 예술이었습니다.|감독님, 작전 타임을 요청합니다!|컵 대회 대진표가 나왔습니다, 만만치 않습니다.|선수 부상이 걱정됩니다, 빠른 쾌유를 바랍니다.|이 선수, 신인답지 않게 침착합니다!|수비수의 태클! 깔끔했습니다!|오늘 승리 요정은 과연 누구일까요?|직관 가고 싶은데 표 구하기가 너무 어렵습니다.|시즌 마지막 경기, 모든 것이 걸려 있습니다!|이상, 사냥터 중계석에서 전해드렸습니다!'],
+    ['속보왔다', '#dc2626', '#7f1d1d', '#fee2e2', '#450a0a', // 19. 뉴스 사건사고 (뉴스 앵커 속보체)
+      '속보입니다, 사냥터 인근에서 사건이 발생했습니다.|방금 들어온 소식입니다, 도로가 통제됐습니다.|오늘 새벽 대형 화재가 발생했다고 합니다.|경찰은 사건 경위를 조사 중이라고 밝혔습니다.|어제 발생한 교통사고로 큰 정체가 빚어졌습니다.|시민들의 제보가 이어지고 있습니다.|현장에 나가 있는 기자를 연결합니다.|이번 사건의 피해 규모는 아직 파악되지 않았습니다.|관계 당국은 철저한 수사를 약속했습니다.|오늘 아침 출근길 지하철 운행이 지연됐습니다.|폭우로 인해 저지대 침수 피해가 잇따랐습니다.|최근 보이스피싱 피해가 크게 늘고 있습니다.|의문의 도난 사건이 이웃 마을에서 발생했습니다.|경찰이 용의자의 행방을 쫓고 있습니다.|오늘의 날씨, 전국에 강풍 주의보가 내려졌습니다.|한 아파트에서 층간소음 분쟁이 벌어졌다고 합니다.|이번 사고의 원인은 아직 밝혀지지 않았습니다.|시청자 여러분께 안전 수칙을 안내해 드립니다.|CCTV에 찍힌 영상이 공개돼 화제입니다.|소방당국이 신속하게 진화에 나섰습니다.|다행히 인명 피해는 없는 것으로 알려졌습니다.|오늘 밤 안개로 인한 연쇄 추돌 사고가 발생했습니다.|최근 온라인 사기 사건이 급증하고 있다는 소식입니다.|단독 보도입니다, 사건의 새로운 사실이 드러났습니다.|뉴스 보셨습니까? 요즘 세상이 참 뒤숭숭합니다.|시민 한 분이 위기의 순간 큰 용기를 냈습니다.|한파 특보로 한강이 얼어붙었다는 소식입니다.|경찰 브리핑이 곧 시작될 예정입니다.|사건 현장은 아직 통제 중입니다, 접근하지 마십시오.|다음은 오늘의 사건 사고 소식입니다.|한 편의점에서 일어난 황당한 사건이 화제입니다.|이번 태풍은 이동 경로가 매우 불규칙합니다.|실종 신고가 접수돼 수색이 진행 중입니다.|오늘 낮 도심 한복판에서 대규모 정전이 일어났습니다.|뉴스를 볼 때마다 가슴이 철렁합니다.|재난 문자 받으셨습니까? 안전에 유의하십시오.|공사장 안전 점검이 시급하다는 지적이 나옵니다.|오늘 하루 사건 사고, 정리해 드리겠습니다.|이웃 간의 작은 선행이 훈훈한 감동을 주고 있습니다.|기자회견에서 충격적인 발언이 나왔습니다.|시청자 제보 영상, 지금 바로 보시겠습니다.|화재 원인은 누전으로 추정되고 있습니다.|오늘의 단신입니다, 짧게 전해드리겠습니다.|급발진 의심 사고에 대한 논란이 일고 있습니다.|인근 마을에서 몬스터 출몰 경보가 발령됐습니다.|사냥터에서도 안전 운전, 아니 안전 사냥 하십시오.|방금 사건 관련 추가 소식이 들어왔습니다.|자세한 내용은 내일 아침 뉴스에서 전해드리겠습니다.|지금까지 현장에서 속보였습니다.|시청해 주셔서 감사합니다, 다음 소식 이어집니다.'],
+    ['존경하는의원', '#7c3aed', '#3b0764', '#ede9fe', '#2e1065', // 20. 정치판 (국회의원 연설체)
+      '존경하는 사냥터 시민 여러분, 말씀드리겠습니다!|저는 이 자리에서 분명히 말씀드립니다!|국민의 삶을 책임지는 정치가 필요합니다!|여야를 떠나 민생부터 챙겨야 합니다!|오늘도 국회는 공전 중입니다, 통탄할 일입니다.|저는 단 한 번도 소신을 굽힌 적이 없습니다!|정치란 결국 사람을 위한 일이라 믿습니다.|이번 선거, 투표는 국민의 권리이자 의무입니다!|정당 간의 공방이 연일 뜨겁습니다.|대통령 지지율 조사 결과를 보셨습니까?|여론조사는 믿을 게 못 된다는 분도 계십니다.|이 사냥터의 세금은 어디에 쓰이는 겁니까!|정책 토론회에서 설전이 벌어졌다고 합니다.|후보 단일화 소식에 정가가 들썩입니다.|공약은 지키라고 있는 것입니다!|청문회에서 날 선 질의가 오갔습니다.|정치 얘기만 하면 가족끼리도 싸운다지요.|국정감사 시즌이 돌아왔습니다.|저는 이 자리에서 확실히 약속드립니다!|민심은 천심입니다, 귀 기울여야 합니다.|여당이든 야당이든 일 잘하면 그만입니다.|예산안 처리가 또 늦어지고 있습니다.|정치판은 한 치 앞도 알 수 없는 곳입니다.|개혁은 멈춰서는 안 됩니다!|이번 법안은 반드시 통과시켜야 합니다.|토론은 하되 막말은 삼가야 합니다.|유권자의 한 표가 세상을 바꿉니다!|정치 뉴스를 안 보면 속 편한데, 안 볼 수도 없습니다.|총선이 다가오니 인사 오는 분들이 많아졌습니다.|당내 경선이 치열합니다, 누가 이길까요?|공천 파동으로 정가가 시끌시끌합니다.|정치인의 말은 행동으로 증명해야 합니다!|저는 이 사냥터를 위해 몸을 바치겠습니다!|선거철만 되면 약속이 넘쳐나는 법입니다.|국민 눈높이에 맞는 정치를 하겠습니다!|정쟁보다 정책으로 승부해야 합니다.|이번 연설은 여기까지, 박수 부탁드립니다!|소수의 목소리에도 귀 기울이는 게 정치입니다.|출마 선언을 할까 말까 고민 중입니다.|정치는 타협의 예술이라고 하지 않습니까!|지방자치 시대, 우리 동네 일꾼을 뽑읍시다.|정치 이야기는 술자리 필수 안주입니다.|오늘의 정치 한마디, 투표합시다!|국회 본회의가 파행으로 치닫고 있습니다.|저는 이 사냥터의 발전을 위해 뛰겠습니다!|선거 벽보 보셨습니까? 사진이 너무 잘 나왔더군요.|정치 혐오가 늘어나는 현실이 안타깝습니다.|토론 배틀이라도 한번 붙어볼까요?|공정과 상식이 바로 서는 사냥터를 만들겠습니다!|지지해 주신다면 무엇이든 하겠습니다!'],
+    ['스고이군', '#fb7185', '#9f1239', '#ffe4e6', '#4c0519', // 21. 일본 애니메이션 (오타쿠 일본어 섞기체)
+      '스고이! 이 사냥터 완전 이세계 같아!|오늘 신작 애니 1화 봤는데 작화 대박데스!|역시 최고의 애니는 개근 사랑이지, 에헤헤.|이 몬스터는 보스 전 중간 보스 포지션이야!|나 어제 밤새 애니 정주행했다니까, 네무이...|성우 목소리가 너무 좋아서 귀가 임신하는 줄!|오프닝 곡 듣고 소름 돋았어, 진짜 명곡이야!|이 게임 스토리도 애니화되면 좋겠다, 스고이!|최애 캐릭터가 죽다니, 용서 못 해, 카미사마!|극장판 개봉하면 무조건 조조로 갈 거야!|이세계 전생하면 나 사냥터 최강자 되려나?|츤데레 캐릭터가 최고라는 건 만국 공통이지!|이 장면, 완전 열혈 소년 만화 전개잖아!|피규어 예약 걸어놨는데 통장이 비명을 지르고 있어...|다음 시즌 제작 확정 떴다! 만세, 반자이!|너의 이름은... 아니, 네 이름이 뭐야?|소드 스킬 쓸 때 \'스위치!\' 외치고 싶어져.|오타쿠라서 미안, 근데 후회는 없어!|애니 속 먹방은 왜 이렇게 맛있어 보이는 거야...|오늘도 최애를 위해 살아간다, 오시가 최고다!|이 사냥터 배경음악, 애니 OST 같지 않아?|주인공 보정이라는 게 현실에도 있으면 좋겠다.|원작 만화를 사야 하는데 책장이 이미 꽉 찼어.|이 전개는 예측 불가! 와, 대박이야!|작화 붕괴 회차가 와도 사랑하니까 괜찮아!|나 코스프레 도전해볼까 하는데, 어때?|이 칼, 애니에서 나오는 그 명검이랑 닮았어!|데스노트 있으면 이 몬스터 이름부터 적을 텐데.|애니 보다 밤새면 다음 날 사냥은 포기야...|전투 장면에서 갑자기 필름 아끼는 거 보면 웃겨.|주제가 가사에 인생이 담겨 있다니까!|요즘 일상물 애니로 힐링 중이야.|스포일러 금지! 내가 아직 안 봤단 말이야!|마법소녀로 변신하면 나도 사냥 잘할 수 있으려나!|오늘 방영하는 애니 놓치면 안 되는데 시간이 가네...|빌런이 너무 멋있어서 응원하게 돼버려.|애니 굿즈샵 가면 지갑이 순식간에 증발해.|이 게임 캐릭터 디자인, 애니 감독이 해줬으면 좋겠다!|오프닝 스킵 안 하고 보는 게 예의지!|자막판 vs 더빙판, 논쟁은 끝이 없어.|여름 시즌 신작 라인업 진짜 대박이야!|저 기술 이름 외치면서 공격하면 더 세지지 않을까?|수많은 명대사가 내 인생을 바꿨어, 진짜로!|슬램덩크 같은 명작 스포츠 만화는 영원해!|오늘도 이 몸은 이세계 용사를 꿈꾼다!|엔딩 곡까지 다 보고 끄는 사람, 나뿐인가?|애니 보다가 울었다고 하면 놀릴래?|이번 화는 작화 갓이야, 갓! 스고이!|오타쿠 친구 만나서 반가워, 혹시 취향 어때?|아 맞다, 오늘 신작 방영일이잖아!'],
+    ['사기당한눈물', '#94a3b8', '#475569', '#f1f5f9', '#334155', // 22. 아이템베이 현질 사기 (울먹이는 하소연체)
+      '흑흑, 저 아이템베이에서 사기당했어요...|템 값 보냈더니 그대로 잠수 타버렸어요 ㅠㅠ|거래 후기 좋은 판매자였는데 어떻게 이런 일이...|제 소중한 용돈이 눈앞에서 사라졌어요, 흑...|현질한 게 전부 날아가 버렸어요 엉엉.|계좌번호 받고 바로 연락이 끊겼어요 ㅠㅠ|혹시 아이템베이 사기 피해 당해보신 분 계세요?|신고했는데 처리가 너무 오래 걸려요...|경찰서에 가야 하나 고민 중이에요, 흑흑.|믿었던 거래 상대가 사기꾼이었다니...|제가 너무 순진했나 봐요 ㅠㅠ|수수료 아끼려다 큰일 났어요, 엉엉.|채팅창 캡처 다 남겨놨는데 소용없대요...|이번 달 생활비를 다 써버렸어요 ㅠㅠ|다음부터는 꼭 안전거래만 할 거예요, 흑.|사기당하고 나니까 밥도 안 넘어가요...|그분 닉네임 기억해두세요, 조심하셔야 해요 ㅠㅠ|사기범 잡히면 얼마나 좋을까요, 흑흑.|커뮤니티에 글 올렸더니 저 같은 피해자가 많았어요.|제 계정까지 털릴 뻔했어요, 간신히 막았어요.|환불받을 수 있을까요? 간절히 기도 중이에요.|현질 중독인 줄 알았는데 사기까지 당하니 힘들어요 ㅠㅠ|거래 전에 꼭 계좌 조회해보세요, 제발요.|아이템이 너무 싸서 이상하다 싶었는데...|이래서 싼 게 비지떡이라고 하나 봐요, 엉엉.|부모님께 말씀드릴 수도 없고 막막해요 ㅠㅠ|접수 번호 받았는데 답장이 없어요, 흑흑.|저 같은 피해자가 더는 없었으면 좋겠어요.|그날 밤은 잠도 못 잤어요, 억울해서요 ㅠㅠ|사기꾼 때문에 게임도 하기 싫어졌어요...|선입금 요구하는 분은 무조건 의심하세요, 흑.|제가 살 때는 시세가 맞다고 생각했는데요...|한 번만 더 믿었다가 또 당했어요, 바보 같죠?|신고하고 나니 속은 시원한데 돈은 못 찾았어요.|혹시 법률 상담 받아보신 분 계세요?|아이템 한 번 사려다 인생 공부했어요, 흑흑.|무서운 세상이에요, 현질도 조심해야겠어요.|내 아이템 돌려줘요, 엉엉엉...|그 판매자 프로필 사진이 너무 착해 보였는데...|카톡 대화도 다 지워지고 증거가 없어요 ㅠㅠ|공식 거래소만 쓸걸, 후회가 막심해요.|사기당한 금액이 매달 월급이랑 비슷해요, 흑.|이제는 아무도 못 믿겠어요, 사람이 무서워요 ㅠㅠ|피해자 모임이 있다던데 가입해볼까 해요.|아직도 손이 떨려요, 그 순간을 생각하면요...|조심하세요, 정말 한순간이에요 ㅠㅠ|위로 한마디만 해주시면 힘이 날 것 같아요, 흑...|템은 날아갔지만 교훈은 얻었어요, 엉엉.|오늘도 입금 확인 메시지만 하염없이 기다려요...|다들 안전거래 하세요, 부탁드려요, 흑흑...'],
+    ['사랑꾼베이비', '#f472b6', '#be185d', '#fdf2f8', '#831843', // 23. 게임 여자친구 (느끼한 사랑꾼 말투)
+      '내 게임 속 그녀가 오늘도 날 기다리고 있지, 베이비.|우리 사이는 서버 점검에도 끄떡없다고.|그녀의 닉네임을 부를 때마다 심장이 쿵쾅거리지.|어제 그녀에게 에메랄드 반지를 선물했어, 후훗.|게임 속에서 만난 인연이 이렇게 깊어질 줄이야.|오늘은 그녀와 커플 사냥 데이트가 있는 날이야.|그녀가 내게 힐을 줄 때면 사랑을 느끼지, 오 마이 걸.|현실에서도 만나보고 싶은데, 용기가 안 나네.|그녀의 보이스 채팅 목소리가 천사 같아, 정말이야.|커플 칭호를 달고 다니는 맛, 아는 사람은 알지.|우리 이름으로 길드를 만들 거야, 이름은 비밀이야.|그녀는 내가 죽으면 부활 주문서를 던져준다고.|오늘 기념일이라 특별한 이벤트를 준비했어, 두근두근.|달빛 아래서 같이 앉아 있는 게 얼마나 낭만적인데.|내 장비가 그녀를 위한 선물이었다는 거, 말했던가?|그녀가 로그아웃하면 내 세상도 암전이지, 슬프게도.|우린 닉네임까지 커플로 맞췄다고, 부럽지?|그녀의 한마디에 하루가 행복해져, 인정할 수밖에.|사냥보다 그녀와의 대화가 더 중요해, 솔직히.|그녀가 오늘 접속 안 해서 마음이 허전하네...|내가 한 번도 안 해본 고백을 오늘 해볼까 해.|아이템이 아무리 좋아도 그녀의 미소만 못하지.|우리의 러브스토리는 레벨 10에서 시작됐어, 후후.|결혼 시스템이 있다면 당장 신청서를 냈을 텐데.|그녀 덕분에 매일 접속하는 이유가 생겼어.|이 사냥터에서 우리가 처음 만났던 거 기억나, 베이비?|혹시 그녀 보셨어요? 방금까지 같이 있었는데.|그녀가 웃으면 이모티콘도 따라서 웃는다니까.|게임 속 사랑이 현실보다 달콤할 때도 있는 법이지.|그녀를 위해서라면 레이드 보스도 혼자 잡겠어.|오늘 밤은 그녀와 별 보러 가기로 했어, 로맨틱하지?|내가 힘들 때마다 그녀가 위로해주더라고.|커플링을 맞추고 나니 세상이 달라 보이네.|그녀의 한마디, \'오빠 멋져\'에 심장이 녹았지.|그녀 이름을 입으로 중얼거리면 힘이 솟아.|내 인생 최고의 아이템은 그녀야, 이건 레전드야.|그녀와 같은 길드가 되는 게 소원이야.|그녀가 없는 사냥터는 사막이나 다름없지.|오늘은 그녀가 좋아하는 꽃 아이템을 구해야 해.|게임 속 연애도 엄연한 연애라고, 인정해주라.|그녀의 아바타가 오늘따라 더 눈부셔 보이더라.|우리 둘의 사냥 효율은 사랑으로 두 배야.|그녀와 오래오래 함께하고 싶어, 서버가 닫힐 때까지.|후훗, 질투하는 건가? 그녀는 내 거라고.|그녀가 내게 보낸 하트 이모티콘이 아직도 눈앞에 선해.|사랑은 국경도 서버도 초월하는 법이지, 베이비.|그녀를 만난 건 게임이 준 최고의 선물이야.|데이트 약속에 늦으면 안 되는데, 지금 몇 시지?|오늘도 그녀를 위해 사냥에 나서는 나, 멋지지 않아?|사랑하는 사람이 있다는 건 정말 행복한 일이야, 후후.'],
+    ['깎는장인', '#ca8a04', '#713f12', '#fef9c3', '#422006', // 24. 장비 아이템 제작 (과묵한 장인 개조식 단문체)
+      '제작. 집중해야 한다.|강화석 세 개. 성공 확률 30퍼센트.|재료 부족. 다시 모은다.|망치질 백 번. 이게 기본이다.|좋은 검은 재료에서 갈린다.|대장간 불은 꺼뜨리지 않는다.|설계도 확인. 이상 무.|제작 실패. 재료 날아갔다. 다시 간다.|장인은 도구 탓 안 한다.|철광석 시세 확인. 올랐다.|명품 방어구 하나. 제작에 일주일.|손끝 감각이 전부다.|같은 레시피. 다른 결과. 그게 제작이다.|보석 세공. 숨 참는다.|무기 옵션. 랜덤. 운도 실력이다.|재련 대기. 조용히 기다린다.|옵션 대박. 오늘 운 좋다.|제작 숙련도 99. 마지막 1이 가장 어렵다.|가죽 두 장. 실 한 타래. 장갑 완성.|도면 없이도 만든다. 감으로.|비싼 재료가 능사는 아니다.|날을 세운다. 한 번 더.|명장은 한 우물만 판다.|제작 경험치. 쌓이는 중이다.|방패 제작. 두껍게, 단단하게.|재료 상점 휴무. 낭패다.|용광로 온도 적정. 지금이다.|부러진 검은 다시 이어 붙인다.|장비 감정. 등급 확인.|제작 의뢰는 사절하지 않는다.|묵묵히 두드린다. 그게 전부다.|이 무기, 불량률 제로다.|실패가 쌓여야 성공이 온다.|강화 수치 올리는 중. 건드리지 마라.|수제 장비. 기계는 못 따라온다.|지팡이 손잡이. 결을 살려 깎는다.|석재 가공. 정을 댄다.|좋은 장비엔 좋은 임자가 있다.|제작 퀘스트. 지루하지만 값지다.|재료 채집. 부지런함이 답이다.|세 번 실패. 네 번째는 성공한다.|도금은 얇게. 두껍게 하면 벗겨진다.|이 레시피, 비밀이다. 못 알려준다.|완성. 만족스럽다.|특제 활촉. 가볍고 날카롭다.|마무리 광내기. 거울처럼 반짝여야 한다.|부품 하나 어긋나면 전부 실패다.|제작에 지름길은 없다.|오늘도 대장간으로 출근한다.|다음 작품은 더 좋을 것이다.'],
+    ['백일째접속중', '#475569', '#1e293b', '#cbd5e1', '#0f172a', // 25. 게임 폐인 (기력 없는 폐인 존댓말)
+      '저 사흘째 안 자고 접속 중입니다...|라면 먹은 지가 언제인지 기억이 안 납니다...|화장실 가는 시간도 아까워서 참았습니다...|눈이 뻑뻑한데 아직 레벨업이 남았습니다...|지금이 아침인가요, 저녁인가요...|현실보다 이 게임 속이 더 편합니다...|모니터 불빛에 얼굴이 하얘졌습니다...|의자에서 일어나는 게 힘들어졌습니다...|이 게임 하다가 학교랑 회사를 잊었습니다...|창문 열어본 지가 일주일 됐습니다...|접속 시간이 하루 이십 시간입니다, 자랑입니다...|커피를 열 잔째 마시는 중입니다...|손목이 아픈데 이벤트가 안 끝났습니다...|마지막 샤워가 언제였는지 모르겠습니다...|택배 기사님이 저보다 제 집을 잘 압니다...|서버 점검 시간만 제 유일한 휴식입니다...|눈 감으면 사냥터가 보입니다...|꿈에서도 레벨업을 하고 있습니다...|게임 속에선 영웅인데 현실에선 폐인입니다...|엄마가 밥 먹으라고 하는데 보스가 나왔습니다...|이 게임 접속 기록이 만 시간을 넘었습니다...|불면증이 아니라 게임증입니다...|방 안이 컵라면 탑이 됐습니다...|달력을 안 보니 날짜 감각이 없습니다...|의자와 한 몸이 된 것 같습니다...|오늘도 아무 일정 없이 접속입니다...|눈 밑이 다크서클로 가득합니다...|레벨이 제 유일한 자존심입니다...|현실 친구는 없지만 길드원은 많습니다...|핸드폰 알림을 꺼놨습니다, 방해되니까요...|배달 어플이 제 가장 친한 앱입니다...|오늘 밤도 새울 각오가 돼 있습니다...|이번엔 진짜 자려고 했는데 이벤트가 떴습니다...|게임이 곧 제 인생입니다...|엄지손가락이 감각을 잃었습니다...|접속 종료가 두려워서 못 끕니다...|잠을 자면 경험치가 아깝습니다...|지금 시간이 새벽 네 시인가요, 낮 네 시인가요...|저녁 약속은 이미 잊었습니다...|현실의 저를 만나면 놀라실 겁니다...|이 몸은 이미 게임 속 아바타에 가깝습니다...|간헐적 단식이 아니라 그냥 못 먹는 겁니다...|화면 속 시간만 흐르고 제 시간은 멈췄습니다...|가끔 현실로 돌아오라는 전화가 옵니다...|이제는 습관처럼 손이 먼저 움직입니다...|누가 저 좀 말려주세요, 아니 말리지 마세요...|오늘이 며칠인지 아시는 분 계십니까...|머리 좀 감아야 하는데 시간이 없습니다...|이 게임에 영혼을 갈아 넣었습니다...|오늘도 눈 뜨자마자 접속입니다...'],
+    ['시세박사쇼핑', '#f97316', '#9a3412', '#ffedd5', '#7c2d12', // 26. 게임 아이템 현실 돈 시세 (홈쇼핑 쇼호스트체)
+      '고객님! 이 검이 현실 돈으로 무려 삼십만 원입니다!|이 가격 실화입니까, 지금이 아니면 못 사십니다!|이 방어구, 중고 시세 오만 원으로 책정됩니다!|오늘만 이 가격! 환율로 치면 정말 파격적이죠!|강화석 하나가 현금으로 이천 원이라니, 놀랍죠?|이 아이템을 현금화하면 치킨이 몇 마리일까요?|재고가 얼마 안 남았습니다, 서두르세요 고객님!|이 정도 스펙이 이 가격이라니, 무조건 사셔야죠!|이 반지 하나가 월급의 반이라니 믿어지십니까?|고객님, 지금 사시면 사은품도 드립니다!|시세는 매일 바뀝니다, 오늘이 가장 쌉니다!|이 장비를 현금으로 바꾸면 노트북 한 대 값입니다!|레전더리 등급, 현질가로는 백만 원이 넘습니다!|이 물약 하나에 오백 원, 대량 구매 시 할인됩니다!|이 템이 인기 폭발! 경매가가 계속 오르고 있습니다!|고객님의 아이템도 높은 가격에 모십니다!|이 가격에 이 성능, 말이 됩니까 여러분?|오늘 마감 임박! 마지막 재고 하나 남았습니다!|지금 전화 주시면 수수료 면제, 진짜입니다!|이 검을 팔면 해외여행도 다녀오실 수 있습니다!|고객님, 템 시세 확인은 필수입니다, 필수!|이 방패는 한정판이라 가치가 계속 오릅니다!|무이자 할부는 안 됩니다만, 가치는 보장합니다!|이 보석 하나가 중고차 값이라는 소문이 있습니다!|오늘만 이 가격에 드립니다, 정말입니다!|템 하나 잘 떨구면 한 달 용돈 해결입니다!|시세 차익 노리는 분들 주목하세요, 지금입니다!|이 장비 사시면 평생 후회 없을 겁니다!|고객님, 환전 수수료까지 계산해 드릴게요!|지금 안 사시면 내일은 더 오릅니다, 단언합니다!|이 가격이 말이 됩니까, 제가 원가를 모르겠습니다!|이 아이템, 시세로 따지면 한우 세트입니다!|고객님, 구매 후기가 아주 좋은 상품입니다!|저희 시세표는 매일 아침 업데이트됩니다!|이 망토 하나가 아르바이트 한 달 치입니다!|이 정도 퀄리티면 부르는 게 값입니다!|오늘 방송에서만 특별히 이 가격에 드립니다!|템 한 줄 팔아서 월세 낸 분도 계십니다!|이 활 하나로 인생이 달라질 수 있습니다!|고객님, 현금 거래는 안전거래로만 진행하세요!|지금이 바로 팔 때입니다, 시세가 정점입니다!|이 투구의 가치를 아시는 분만 아십니다!|이 가격에 이런 옵션은 다시 안 나옵니다!|저희 상담원이 친절히 시세 안내해 드립니다!|이 아이템, 환산하면 노트북 두 대 값입니다!|고객님! 쿠폰 쓰시면 한 번 더 할인됩니다!|시세표를 보면 투자가 보입니다, 여러분!|이 검 하나가 아파트 관리비입니다!|지금 주문하시면 배송, 아니 전송은 즉시입니다!|고객님, 오늘도 알뜰한 현질 하세요!'],
+    ['길안내네비', '#2563eb', '#1e40af', '#dbeafe', '#172554', // 27. 좋은 사냥터 (내비게이션 안내 음성체)
+      '경로를 안내합니다, 좋은 사냥터로 이동하십시오.|삼백 미터 앞에서 사냥터 방면으로 우회전입니다.|이 근처 최고의 경험치 구간입니다, 안내를 시작합니다.|목적지 인근입니다, 사냥터에 도착했습니다.|경험치 효율이 높은 구간이 전방에 있습니다.|이 사냥터는 혼잡 구간입니다, 우회를 권장합니다.|최적의 사냥터를 탐색 중입니다, 잠시만 기다려 주세요.|이 구간은 몬스터 밀집도가 높습니다.|이십 분 후 몬스터 리젠 구간에 진입합니다.|전방 오백 미터, 드랍률 높은 사냥터가 있습니다.|경로를 이탈하셨습니다, 사냥터로 재안내합니다.|이 근처에 숨겨진 명당이 존재합니다.|교통 정체, 아니 몬스터 정체가 예상됩니다.|다음 사냥터까지 삼 킬로미터 남았습니다.|이 구간은 레벨 대비 경험치가 우수합니다.|전방에 위험 구간이 있습니다, 주의하십시오.|경험치 많은 사냥터 목록을 안내해 드립니다.|고급 사냥터로 가는 지름길을 발견했습니다.|이 길로 가시면 보스 구역이 나옵니다.|사냥터 혼잡도는 현재 보통 수준입니다.|추천 경로는 북쪽 골짜기 방면입니다.|고속도로 대신 사냥터로 우회하시겠습니까?|몬스터 출몰 지역이니 안전 운전하십시오.|이 사냥터는 파티 사냥에 적합합니다.|목적지까지 약 오 분 소요 예정입니다.|이 근처 효율적인 사냥 루트를 안내합니다.|다음 교차로에서 좌회전 후 사냥터에 진입하세요.|리젠 속도가 빠른 구간이 전방에 있습니다.|경로 재탐색 중입니다, 더 좋은 사냥터를 찾는 중입니다.|이 구간은 초보자에게 추천하는 구간입니다.|사냥터 정보를 업데이트했습니다.|이 길은 낮은 레벨에게 위험 구간입니다.|좋은 사냥터는 입소문이 빠릅니다, 서두르세요.|이 사냥터 몬스터 드랍 아이템은 고가입니다.|이동 경로를 최적화했습니다, 출발하십시오.|이십 미터 앞 사냥 명당 구간입니다.|경험치 효율 최상위 사냥터로 안내합니다.|이 근처에 숨은 던전 입구가 있습니다.|주의, 이 구간은 엘리트 몬스터 출몰 지역입니다.|최단 경로로 사냥터에 도착하셨습니다.|혼잡하지 않은 사냥터를 탐색했습니다.|다음 사냥터로 이동하시겠습니까?|이 구간은 레벨 업 효율이 우수합니다.|사냥터 상태를 실시간으로 안내합니다.|경로 안내를 종료하려면 사냥을 마치십시오.|이 근처 사냥터 평점은 별 다섯 개입니다.|추천 사냥터를 찾아드렸습니다, 만족하셨나요?|이 길은 평소보다 사냥꾼이 많습니다.|목적지를 변경하시려면 말씀해 주세요.|안전한 사냥 되십시오, 안내를 마칩니다.'],
+    ['진헌팬클럽', '#e11d48', '#9f1239', '#ffe4e6', '#881337', // 28. 주인공 3명 (팬클럽 열성 팬 말투)
+      '꺄아! 손진헌님이다, 실물 영접했어요!|정재훈님 오늘도 너무 멋있으세요, 사랑해요!|임원호님 사인 한 번만 해주시면 안 될까요?|주인공 세 분 같이 계신 거 실화인가요?|저는 손진헌님 공식 팬클럽 회원이에요!|정재훈님 얼굴만 봐도 하루가 행복해요, 진짜로!|임원호님 스킬 쓰시는 모습 영상으로 찍고 싶어요!|세 분이 같이 사냥하는 거 보고 소름 돋았어요!|손진헌님, 저 알아보시겠어요? 팬이에요!|주인공 세 분 응원하려고 접속했어요, 파이팅!|정재훈님 닉네임 걸고 이벤트 열고 싶어요!|임원호님이랑 악수 한 번만 하고 싶어요, 흑.|손진헌님이 오늘도 최고이십니다, 박수!|저는 세 분 다 좋아해요, 최애 못 고르겠어요!|정재훈님이 웃으시면 서버 전체가 환해져요!|임원호님 팬카페 가입자 제가 첫 번째예요!|손진헌님 뒷모습만 봐도 설레요, 진심이에요!|세 분 덕분에 이 게임을 계속할 수 있어요!|정재훈님 팬아트 그려왔는데 받아주세요!|임원호님, 스킬 이펙트가 너무 멋져요, 반했어요!|손진헌님 정재훈님 임원호님, 세 분 다 사랑해요, 파이팅!|주인공 세 분 합동 방송하면 꼭 볼 거예요!|손진헌님 응원봉 흔들고 있어요, 보이세요?|정재훈님 오늘 컨디션 어떠세요? 걱정돼요!|임원호님이 다치시면 제 마음이 아파요, 흑흑.|세 분이 지나가시면 저절로 길을 비켜드리게 돼요!|손진헌님 팬 미팅 열어주세요, 제발요!|정재훈님 목소리 한 번만 들려주세요, 소원이에요!|임원호님 칭호가 너무 멋져서 따라 해봤어요!|세 분 중 누가 제일 강하신지 늘 궁금해요!|손진헌님 스크린샷 컬렉션이 벌써 백 장이에요!|정재훈님의 팬이라서 자랑스러워요, 정말!|임원호님이랑 파티 한 번만 하고 싶어요, 꿈이에요!|세 분은 이 서버의 전설이에요, 영원히요!|손진헌님을 위해서라면 몬스터도 막아낼게요!|정재훈님, 오늘도 승리하세요, 응원할게요!|임원호님 팬서비스가 최고예요, 감동이에요!|주인공 세 분이 있어서 이 게임이 빛나요!|손진헌님 사진 배경화면으로 쓰고 있어요!|정재훈님 대사가 명대사라서 다 외웠어요!|임원호님 기술 이름 따라 외치다가 혼났어요, 헤헷.|세 분 팬덤 이름 같이 정해볼까요?|손진헌님 힘내세요, 제가 뒤에서 응원하고 있어요!|정재훈님 이번 레이드도 믿고 있어요, 파이팅!|임원호님 덕분에 오늘도 행복한 하루예요!|세 분 같이 찍힌 스크린샷은 가보로 남길 거예요!|저는 영원한 세 분의 팬이에요, 평생 응원할게요!|손진헌님 건강 잘 챙기세요, 걱정돼요!|정재훈님 임원호님도 서로 잘 챙겨주세요, 부탁드려요!|오늘도 세 분과 같은 공기를 마셨어요, 행복해요!'],
+    ['츤데레집사', '#fb923c', '#c2410c', '#ffedd5', '#7c2d12', // 29. 고양이를 키움 (츤데레 집사체)
+      '별로 우리 고양이 자랑하려는 건 아니거든?|...근데 우리 집 고양이가 오늘 처음으로 골골거렸어.|고양이 털 알레르기? 난 하나도 안 신경 쓰이거든.|집사라고 부르지 마, 난 그냥 같이 사는 거야.|내 고양이가 최고인 건 사실이긴 하지만.|츄르 사러 가야 하는데, 뭐, 내가 먹는 건 아니고.|고양이가 무릎에 올라왔는데 일어날 수가 없더라.|별일 아니야, 그냥 사진 몇백 장 찍었을 뿐이야.|우리 고양이는 내가 부르면 대답 안 하는데, 상관없어.|고양이가 아침마다 얼굴을 밟아, 뭐, 싫진 않아.|캣타워 새로 샀는데 박스만 좋아하더라, 어이없어.|고양이 모래 치우는 거, 사실 좀 귀찮긴 해.|우리 집 고양이 이름? ...말 안 해줄 건데.|딱히 걱정돼서 그런 건 아니고, 병원은 다녀왔어.|고양이가 꾹꾹이를 해줬는데, 기분 나쁘지 않더라.|다른 고양이 얘기엔 관심 없어, 우리 애만 알면 돼.|창밖 보는 뒷모습이 귀엽다니까... 아, 아무것도 아니야.|내 고양이가 제일 예쁜 건 객관적 사실이거든.|고양이한테 간택당한 거지, 내가 키우는 게 아니야.|츄르 앞에선 모두가 평등해, 고양이든 나든.|고양이가 아프면 나도 아파, 말은 안 하겠지만.|고양이 털 뭉치로 인형 하나 만들 뻔했어.|별로 보고 싶어서 서두르는 건 아닌데.|우리 고양이는 밤마다 우다다 하는데, 시끄러워도 참아.|눈 마주치고 천천히 깜빡이면 사랑한다는 뜻이래, 몰랐지?|고양이가 내 노트북 위에 앉아버렸어, 일을 못 하겠네.|뭐? 귀엽다고? ...그건 인정할게.|고양이 간식비가 내 식비보다 많이 나가도 괜찮아.|고양이 사진 보여달라고? 별로 안 내키는데... 자, 봐.|우리 집 냥이는 내가 퇴근하면 현관에서 기다려, 흠흠.|기분 좋을 땐 꼬리가 하늘 높이 올라가더라.|고양이 수염이 한 올 떨어져 있었는데 소중히 보관 중이야.|감기 걸린 건 아닐까 걱정돼서 밤새 지켜봤어, 별거 아니야.|이 게임에도 고양이 있잖아? 쓰다듬어보고 싶긴 해.|고양이는 액체라는 말, 사실이더라.|너네 집 고양이는 말 잘 들어? 우리 앤 안 들어.|이상하게 고양이가 날 좋아하는 것 같아, 착각일까?|고양이 장난감을 몇 개나 샀는데 결국 봉지만 좋아해.|솔직히 말하면 고양이 없으면 못 살아.|고양이가 내 이불 한가운데 차지하는 건 일상이야.|집에 가면 고양이가 반겨주는 게... 좋긴 하지.|다른 사람 눈치 안 보는 고양이가 부럽기도 해.|고양이가 내 옆에 앉아줬어, 이건 영광이야.|고양이 두 마리 키우는 건 어떨까, 아니 그냥 해본 소리야.|냥이 병원비가 많이 나왔는데 후회는 없어.|잠든 고양이 얼굴을 보면 하루 피로가 싹 풀려.|고양이가 좋은 이유? 그냥... 다 좋아.|고양이한테 사랑받으려면 시간이 필요해, 인내심도 필요하고.|됐어, 고양이 얘기는 이쯤 하자. 더 하면 길어져.|딱히 보고 싶어서 일찍 집에 가는 건 아니야.'],
+    ['멍멍체육쌤', '#a16207', '#713f12', '#fef3c7', '#422006', // 30. 강아지를 키움 (열혈 체육교사 파이팅체)
+      '산책이다! 우리 집 강아지랑 매일 만 보 걷는다!|오늘도 파이팅! 강아지도 나도 건강하게 가자!|강아지가 꼬리를 흔들면 하루가 풀린다, 암!|우리 집 멍멍이는 공 던지면 번개처럼 달린다!|앉아! 엎드려! 기다려! 우리 강아지는 완벽하다!|사료 먹는 모습만 봐도 힘이 솟는다, 파이팅!|강아지 미용 다녀왔더니 인물이 훤해졌다, 하하!|간식 앞에선 누구든 무너진다, 강아지도 나도!|우리 강아지는 낯선 사람도 반갑다고 달려간다!|강아지 예방접종 맞고 왔다, 씩씩하게 잘 맞더라!|산책하다가 다른 강아지랑 인사도 했다, 사회성 만점!|오늘은 공원에서 원반 던지기를 해야겠다!|강아지랑 달리기 시합했는데 완패했다, 하하하!|우리 강아지는 내가 퇴근하면 온몸으로 반겨준다!|짖는 소리가 커도 다 사랑이다, 이해하자!|강아지 이름 부르면 귀가 쫑긋하는 게 최고다!|강아지 옷 입히니까 세상에서 제일 귀엽다!|아침 산책은 인생의 활력소다, 일어나라 멍멍아!|강아지 훈련은 칭찬이 최고다, 잘했다!|우리 집 강아지는 간식 소리에 천리 밖에서도 온다!|강아지 덕분에 퇴근길이 제일 기다려진다, 파이팅!|배 쓰다듬어달라고 뒤집는 모습, 심장에 무리가 온다!|수영장 데려갔더니 강아지가 개헤엄을 친다, 하하!|강아지 간식 만들려고 요리 시작했다, 도전!|강아지 두 마리는 힘들어도 행복도 두 배다!|산책 줄 챙겼나? 간식 챙겼나? 출발이다!|강아지가 내 신발을 물어갔는데 화를 못 내겠다.|눈 오는 날 강아지가 제일 신나게 뛰논다, 최고!|우리 강아지, 체력은 나보다 좋다, 인정한다!|오늘 강아지가 처음으로 손을 줬다, 감동이다!|강아지랑 같이 자면 세상 포근하다, 꿀잠 보장!|강아지 발바닥 냄새가 고소한 건 나만 아는가?|우리 집 강아지는 TV 보면서 같이 짖는다, 하하!|병원 갈 땐 겁먹던 녀석이 오늘은 용감했다!|강아지 사진 폴더가 이미 가득 찼다, 파이팅!|강아지랑 놀다 보면 시간 가는 줄 모른다!|우리 강아지는 내 기분을 기가 막히게 알아챈다.|강아지 목욕시키다가 내가 더 젖었다, 하하하!|강아지가 나를 쳐다보는 눈빛은 반칙이다!|충분히 놀아줘야 한다, 산책은 필수다!|강아지 이빨 닦이는 건 아직도 전쟁이다, 힘내자!|이름표 새로 달아줬다, 잃어버리면 안 되니까!|오늘은 강아지 생일이다, 케이크 사러 가야겠다!|강아지 덕분에 하루 만 보는 기본이다, 건강해진다!|산책하다 만난 친구들한테 자랑 한 바가지 했다!|강아지가 아프면 내 마음도 아프다, 건강 챙기자!|내 강아지는 세상에서 제일 착하다, 암!|강아지와 함께라면 어디든 가능하다, 파이팅!|오늘도 꼬리 살랑이는 우리 강아지를 위해 뛴다!|우리 집 강아지, 오늘도 사랑한다!'],
   ].map(([name, tunic, hat, trim, hair, lines]) => ({ name, tunic, hat, trim, hair, lines: lines.split('|') }));
 
   // 더미 캐릭터 퇴장 대사 (1명당 5개)
@@ -4526,7 +4997,22 @@
     '지갑전사': '캐쉬 충전하러 감. ㅂㅂ|출근해야 함. 돈 벌어야 현질하지.|약속 있어서 먼저 감, ㅅㄱ.|스틸 실패함. 템값 아깝네, 간다.|레이드 뛰러 감. 장비값 뽑아야 됨.'.split('|'),
     '혹시너니': '어머, 약속 있는 걸 깜빡했네~ 갈게요!|밥 먹으러 갈게요, 다음에 아는 척해요~|아들이... 아니, 엄마가 부르시네~|출근해야 해서요, 또 봐요 우리!|잘 있어요~ 어디서 또 만나겠죠?'.split('|'),
     '번쩍공주': '미용에 좋은 잠을 자러 가겠어요.|약속이 있답니다. 주인공은 바쁘거든요.|캐쉬 충전해서 신상 사러 가요. 오호호.|어마마마께서 부르시네요. 이만.|그럼 안녕. 제 빛이 그리우실 거예요.'.split('|'),
-    '구름일기': '이제 가야겠어. 조금 아쉽다.|졸음이 몰려와. 자러 갈게.|따뜻한 밥이 생각나. 먹고 올게.|엄마가 부르네. 왠지 포근해.|안녕, 오늘 너희 만나서 좋았어.'.split('|')
+    '구름일기': '이제 가야겠어. 조금 아쉽다.|졸음이 몰려와. 자러 갈게.|따뜻한 밥이 생각나. 먹고 올게.|엄마가 부르네. 왠지 포근해.|안녕, 오늘 너희 만나서 좋았어.'.split('|'),
+    '부산갈매기': '딴 게임 출석체크 하러 간데이, 또 보자!|신작 다운로드 다 됐다 카네, 먼저 간다!|저녁 먹고 오께, 안녕히 계시소!|딴 게임 이벤트 끝나기 전에 가야 한데이.|내 계정 세 개 돌려야 한다, 마 간다 아이가!'.split('|'),
+    '접고싶어요': '인자 진짜 접으러 가불라요, 뭐 내일 또 오겄지만잉.|피곤해서 접속 종료여, 아따 몸이 안 따라줘야.|접으러 간당께, 아니 자러 간당께.|저녁 해 먹어야 쓰겄네, 먼저 가불라요잉.|오늘은 이만 접어불고 내일 또 접어야 쓰겄네!'.split('|'),
+    '캐스터김': '중계를 마치고 경기장 밖으로 이동하겠습니다!|오늘 경기는 여기까지, 내일 또 만나겠습니다!|다음 경기 중계하러 가야 합니다, 안녕히 계십시오!|연장전 없이 퇴근합니다, 이상 캐스터였습니다!|하프타임이 끝났습니다, 저는 먼저 들어가겠습니다!'.split('|'),
+    '속보왔다': '현장 연결 종료, 이상 속보였습니다.|다음 뉴스 시간에 다시 뵙겠습니다.|새로운 사건이 접수돼 급히 출동합니다!|방송 시간이 다 되어 스튜디오로 복귀합니다.|뉴스 마감 시간입니다, 안녕히 계십시오.'.split('|'),
+    '존경하는의원': '다음 유세 일정이 있어 이만 가보겠습니다!|국회에서 부릅니다, 표결하러 가야 합니다!|지역구 방문 시간입니다, 감사합니다 여러분!|연설을 마치고 퇴장하겠습니다, 투표 잊지 마십시오!|기자회견이 있어 이만 자리를 뜹니다!'.split('|'),
+    '스고이군': '애니 방영 시간이야, 이만 가볼게! 사요나라!|신작 몰아보러 간다, 마타네!|성우 라디오 들어야 해서 먼저 갈게, 바이바이!|굿즈 택배 도착했대, 달려간다, 다녀올게!|오늘의 애니는 놓칠 수 없어, 오츠카레사마!'.split('|'),
+    '사기당한눈물': '경찰서 가야 해서 이만 가볼게요 ㅠㅠ|사기 피해 접수하러 갈게요, 흑흑...|너무 속상해서 눈물 닦고 올게요, 엉엉.|피해자 상담 전화 올 시간이에요, 안녕히 계세요 ㅠㅠ|증거 정리하러 가야 해요, 다들 조심하세요 흑...'.split('|'),
+    '사랑꾼베이비': '그녀와의 데이트 시간이야, 이만 실례할게 베이비.|그녀가 부르는 소리가 들려, 바이바이!|기념일 선물 사러 가야 해, 후훗, 다음에 봐.|그녀 기다리게 하면 안 되니까 서둘러 가볼게.|달빛 데이트가 날 부르네, 안녕, 친구들.'.split('|'),
+    '깎는장인': '작업장으로 복귀한다.|재료 보충하러 간다.|주문 들어왔다. 제작하러 간다.|불 꺼지기 전에 돌아가야 한다.|오늘은 여기까지. 다음 작품 준비한다.'.split('|'),
+    '백일째접속중': '눈이 감겨서... 잠깐만 자고 오겠습니다...|화장실... 사흘 만에 다녀오겠습니다...|배고파서... 컵라면 끓이러 갑니다...|엄마가... 방문 두드리고 있습니다...|너무 지쳐서... 오 분만 눕겠습니다...'.split('|'),
+    '시세박사쇼핑': '다음 방송 시간입니다, 이만 가보겠습니다 고객님!|재고 확인하러 가야 합니다, 안녕히 계세요!|방송 시간이 끝났습니다, 시청해 주셔서 감사합니다!|시세표 업데이트하러 갑니다, 고객님!|오늘 방송 마감입니다, 내일 더 좋은 가격으로 찾아뵙겠습니다!'.split('|'),
+    '길안내네비': '경로 안내를 종료합니다, 안녕히 가십시오.|새로운 목적지로 이동합니다.|안내를 마치고 대기 모드로 전환합니다.|다음 사냥터로 안내하러 갑니다.|목적지에 도착했습니다, 안내를 종료합니다.'.split('|'),
+    '진헌팬클럽': '팬클럽 모임 가야 해요, 세 분 사랑해요!|응원 플래카드 만들러 갈게요, 파이팅!|팬카페에 후기 올리러 갈게요, 안녕히 계세요!|오늘 영접 너무 행복했어요, 꿈에서 또 만나요!|굿즈 주문하러 가야 해요, 또 뵐게요 꺄아!'.split('|'),
+    '츤데레집사': '고양이 밥 줄 시간이야, 별거 아니니까 신경 쓰지 마.|집에 가야 해, 냥이가 기다리고 있을 테니까... 아니 그냥.|츄르 사러 가야 해, 딱히 걱정돼서 그런 건 아니야.|고양이가 보고 싶... 아니, 모래 갈아줄 시간이야.|간다, 고양이가 부르는 것 같아서 그런 거 아니거든?'.split('|'),
+    '멍멍체육쌤': '강아지 산책 시간이다, 달려간다 파이팅!|멍멍이 밥 줄 시간이다, 먼저 간다!|우리 강아지가 기다린다, 퇴근이다 하하!|강아지 목욕시켜야 한다, 다음에 보자!|공 던지기 하러 간다, 모두 파이팅!'.split('|'),
   };
 
   const DUMMY_ROLES = ['전사', '바드', '백마도사']; // 검과방패 / 크로스보우 / 지팡이
@@ -4616,20 +5102,24 @@
     return p.x < -30 || p.x > W + 30 || p.y > H + 60;
   }
   // 화면 밖에서 걸어 들어올 출발 지점 (없으면 null)
+  let lastOffAng = null; // 직전 더미가 들어온 방향 (같은 방향 반복 확률을 낮추기 위함)
   function findOffscreenSpot() {
     const w = party[0];
-    let best = null, bestR = Infinity;
+    let best = null, bestR = Infinity, bestAng = null, pfTries = 0;
     for (let i = 0; i < 24; i++) {
       const ang = randRange(-.25, Math.PI + .25), c = Math.cos(ang), sn = Math.sin(ang);
+      // 직전과 비슷한 방향이면 대부분 다시 뽑음 (같은 방향 등장 확률 낮음)
+      if (lastOffAng !== null && Math.abs(ang - lastOffAng) < .9 && Math.random() < .85) continue;
       for (let r = 120; r < Math.min(bestR, 1600); r += 20) {
         const x = w.x + c * r, y = w.y + sn * r;
         if (!isOffScreen(x, y)) continue;
         const x2 = x + c * 24, y2 = y + sn * 24;
-        if (walkable(x2, y2) && pfFindPath(x2, y2, w.x, w.y)?.length) { best = { x: x2, y: y2 }; bestR = r; }
+        if (walkable(x2, y2) && pfTries++ < 6 && pfFindPath(x2, y2, w.x, w.y)?.length) { best = { x: x2, y: y2 }; bestR = r; bestAng = ang; }
         break;
       }
-      if (best && i >= 7) break;
+      if ((best && i >= 7) || pfTries >= 6) break;
     }
+    if (bestAng !== null) lastOffAng = bestAng;
     return best;
   }
 
@@ -4655,11 +5145,25 @@
     addPartyChatLine(d.name, text, DUMMY_CHAT_COLOR);
   }
 
+  // ----- 더미 등장 연출 / 사냥 모드 -----
+  const DUMMY_INTRO_DELAY = 2;      // 화면에 등장한 뒤 첫 대사까지 걸리는 시간(초)
+  const DUMMY_INTRO_CHANCE = 0.4;   // 첫 대사를 말할 확률
+  const DUMMY_SECOND_DELAY = 2;     // 첫 더미가 화면에 나타난 뒤 두 번째 더미가 나오기까지(초)
+  const DUMMY_HUNT_CHANCE = 0.1;    // 등장 후 사냥 모드가 될 확률
+  const DUMMY_HUNT_RANGE = 480;     // 사냥 모드 더미가 몬스터를 찾는 거리
+  let dummySecond = null;           // 두 번째 더미 등장 대기 { first, t }
+  function dummyAppear(d) {         // 더미가 화면에 처음 나타난 순간 한 번만 호출
+    if (d.appeared) return;
+    d.appeared = true;
+    d.introTimer = DUMMY_INTRO_DELAY;
+    d.hunter = Math.random() < DUMMY_HUNT_CHANCE; // 사냥 모드: 가까운 몬스터를 공격, 손진헌을 따라오지 않음
+  }
+
   function spawnDummy() {
     const pool = DUMMY_ROSTER.filter(r => !dummies.some(d => d.name === r.name));
     const base = pool[Math.floor(Math.random() * pool.length)];
-    // 50%: 손진헌 근처에 순간이동 / 50%: 화면 밖에서 나타나 걸어옴
-    const offSpot = Math.random() < .5 ? findOffscreenSpot() : null;
+    // 100%: 화면 밖에서 나타나 걸어서 입장 (출발 지점을 못 찾을 때만 손진헌 근처에 등장)
+    const offSpot = findOffscreenSpot();
     const spot = offSpot || findDummySpot();
     const d = {
       ...base, dummy: true, role: DUMMY_ROLES[Math.floor(Math.random() * 3)],
@@ -4676,7 +5180,6 @@
       d.age = 10;
     } else {
       teleportEffect(d.x, d.y, false);
-      dummySay(d);
     }
     return d;
   }
@@ -4749,6 +5252,7 @@
     }
     // 캠프파이어 휴식 중에는 더미 캐릭터는 퇴장하고 등장 타이머도 멈춘다
     if (campfireActive) {
+      dummySecond = null;
       while (dummies.length) removeDummy(dummies[0]);
       return;
     }
@@ -4756,7 +5260,16 @@
     if (dummySpawnTimer <= 0) {
       dummySpawnTimer = randRange(90, 180);
       const count = Math.random() < .5 ? 1 : 2;
-      for (let i = 0; i < count; i++) spawnDummy();
+      const first = spawnDummy();
+      // 두 명이면 두 번째는 첫 더미가 화면에 나타나고 2초 뒤에 등장
+      if (count === 2) dummySecond = { first, t: DUMMY_SECOND_DELAY };
+    }
+    if (dummySecond) {
+      if (!dummies.includes(dummySecond.first)) dummySecond = null;
+      else if (dummySecond.first.appeared) {
+        dummySecond.t -= dt;
+        if (dummySecond.t <= 0) { dummySecond = null; spawnDummy(); }
+      }
     }
     const leader = party[0];
     const padManual = Object.values(padKeys).some(Boolean);
@@ -4765,6 +5278,15 @@
 
     for (const d of [...dummies]) {
       d.age += dt;
+      // 화면에 처음 나타난 순간 (걸어 들어오는 더미는 화면 안에 보이기 시작할 때)
+      if (!d.appeared && (!d.approaching || !isOffScreen(d.x, d.y))) dummyAppear(d);
+      // 첫 대사: 등장 2초 후 40% 확률로 한 번
+      if (d.introTimer > 0) {
+        d.introTimer -= dt;
+        if (d.introTimer <= 0) { d.introTimer = 0; if (Math.random() < DUMMY_INTRO_CHANCE) dummySay(d); }
+      }
+      // 사냥 모드 더미는 화면에 나타나면 손진헌에게 걸어오지 않고 바로 자유 행동
+      if (d.approaching && d.hunter && d.appeared) { d.approaching = false; d.greeted = true; }
       if (d.approaching) {
         d.approachTime += dt;
         const hidden = isOffScreen(d.x, d.y);
@@ -4777,18 +5299,20 @@
           pullDummyToLeader(d);
           continue;
         }
-        if (!hidden && !d.greeted) { d.greeted = true; d.talkTimer = randRange(8, 22); dummySay(d); }
+        if (!hidden && !d.greeted) { d.greeted = true; d.talkTimer = randRange(8, 22); }
         if (hidden) d.fleeing = false;
         d.startGap ??= gap;
         if ((!hidden && gap < 100) || d.fleeing) d.approaching = false;
         else if (d.approachTime > 45 || gap > d.startGap + DUMMY_LEASH) { // 길이 막히거나 아군이 멀어진 경우
           d.approaching = false;
-          if (hidden) { pullDummyToLeader(d); if (!d.greeted) { d.greeted = true; dummySay(d); } }
+          if (hidden) { pullDummyToLeader(d); d.greeted = true; }
         } else {
           d.isMoving = false;
           const st = getPathDirection(d.x, d.y, leader.x, leader.y, now, d.pf);
-          // 화면 밖에서는 조금 빨리, 화면 안에서는 평소 속도로 걷는다
-          moveDummy(d, st.vx, st.vy, speed * (hidden ? 1.8 : 1), dt);
+          // 화면 안으로 진입할 때(화면 밖~화면 가장자리)만 빠르게, 안쪽으로 들어오면 평소 속도
+          const pp = project(d.x, d.y);
+          const entering = hidden || pp.x < 70 || pp.x > W - 70 || pp.y > H - 40;
+          moveDummy(d, st.vx, st.vy, speed * (entering ? 2.2 : 1), dt);
           keepDummyApart(d, dt);
           continue;
         }
@@ -4804,7 +5328,7 @@
       if (d.stun > 0) { d.stun = Math.max(0, d.stun - dt); continue; }
 
       // 손진헌에게서 너무 멀어지면 효과·효과음 없이 곁으로 순간이동
-      if (Math.hypot(leader.x - d.x, leader.y - d.y) > DUMMY_LEASH || !walkable(d.x, d.y)) {
+      if ((!d.hunter && Math.hypot(leader.x - d.x, leader.y - d.y) > DUMMY_LEASH) || !walkable(d.x, d.y)) {
         pullDummyToLeader(d);
         continue;
       }
@@ -4831,10 +5355,12 @@
       }
 
       // 아군이 최근 4초 안에 공격한 몬스터만 대상
-      let target = null, td = 330;
+      let target = null, td = d.hunter ? DUMMY_HUNT_RANGE : 330;
       for (const m of monsters) {
-        if (m.partyHitAt === undefined || now - m.partyHitAt > 4) continue;
-        if (Math.hypot(m.x - leader.x, m.y - leader.y) > DUMMY_LEASH - 10) continue;
+        if (!d.hunter) { // 사냥 모드가 아니면 아군이 최근 공격한 몬스터만
+          if (m.partyHitAt === undefined || now - m.partyHitAt > 4) continue;
+          if (Math.hypot(m.x - leader.x, m.y - leader.y) > DUMMY_LEASH - 10) continue;
+        }
         const dist = Math.hypot(m.x - d.x, m.y - d.y);
         if (dist < td) { td = dist; target = m; }
       }
@@ -4856,6 +5382,7 @@
       }
       let gx, gy, stop;
       if (target) { gx = target.x; gy = target.y; stop = 0; }
+      else if (d.hunter) continue; // 사냥 모드: 몬스터가 없으면 손진헌을 따라가지 않고 제자리
       else { gx = leader.x + Math.cos(d.followAng) * 64; gy = leader.y + Math.sin(d.followAng) * 50; stop = 14; }
       if (!target && !walkable(gx, gy)) { gx = leader.x; gy = leader.y; stop = 55; }
       if (Math.hypot(gx - d.x, gy - d.y) > stop) {
@@ -4933,6 +5460,10 @@
         respawnQueue.splice(i, 1);
       }
     }
+    for (let i = groupRespawnQueue.length - 1; i >= 0; i--) {
+      groupRespawnQueue[i].timer -= dt;
+      if (groupRespawnQueue[i].timer <= 0 && spawnGroup()) groupRespawnQueue.splice(i, 1);
+    }
     for (let i = bossRespawnQueue.length - 1; i >= 0; i--) {
       bossRespawnQueue[i].timer -= dt;
       if (bossRespawnQueue[i].timer <= 0 && spawnBoss()) {
@@ -4940,6 +5471,17 @@
       }
     }
 
+    if (shopBuffTimer > 0) shopBuffTimer = Math.max(0, shopBuffTimer - dt);
+    {
+      const sb = document.getElementById('stat-buff-text');
+      if (sb) {
+        sb.classList.toggle('show', shopBuffTimer > 0);
+        // 남은 시간에 따라 표기: 2분 이상 (3분) / 1분 이상 (2분) / 10초 이상 (1분) / 그 미만 (10초)
+        const label = shopBuffTimer >= 120 ? '3분' : shopBuffTimer >= 60 ? '2분' : shopBuffTimer >= 10 ? '1분' : '10초';
+        const txt = '⬆️ 능력치 버프(' + label + ')';
+        if (sb.textContent !== txt) sb.textContent = txt;
+      }
+    }
     if (campfireActive) {
       catBuffTimer = 0;
     } else {
@@ -4991,6 +5533,10 @@
       mobileProtectionWaves[i].life -= dt;
       if (mobileProtectionWaves[i].life <= 0) mobileProtectionWaves.splice(i, 1);
     }
+    for (let i = rockBursts.length - 1; i >= 0; i--) {
+      rockBursts[i].t += dt;
+      if (rockBursts[i].t >= rockBursts[i].life) rockBursts.splice(i, 1);
+    }
     for (let i = eliteStunZones.length - 1; i >= 0; i--) {
       eliteStunZones[i].life -= dt;
       if (eliteStunZones[i].life <= 0) eliteStunZones.splice(i, 1);
@@ -4998,11 +5544,11 @@
 
     for (let i = dyingMonsters.length - 1; i >= 0; i--) {
       dyingMonsters[i].deathFade += dt;
-      if (dyingMonsters[i].deathFade >= 2.0) dyingMonsters.splice(i, 1);
+      if (dyingMonsters[i].deathFade >= MONSTER_DEATH_LIE + MONSTER_DEATH_SINK) dyingMonsters.splice(i, 1);
     }
 
     const buffActive = catBuffTimer > 0;
-    const buffMoveMult = buffActive ? 1.30 : 1.0;
+    const buffMoveMult = (buffActive ? 1.30 : 1.0) * (shopBuffTimer > 0 ? 1.03 : 1.0); // 상점 버프: 이동속도 +3%
     const buffSpeedMult = buffActive ? 1.30 : 1.0;
 
     const stamNumEl = $('stamina-num');
@@ -5039,7 +5585,7 @@
       const campSlots = [
       { obj: party[0], ox: -64, oy: 16, dir: 'up-right' },
       { obj: party[1], ox: 64, oy: 16, dir: 'up-left' },
-      { obj: party[2], ox: 0, oy: 78, dir: 'up' },
+      { obj: party[2], ox: 0, oy: 112, dir: 'up' },
       { obj: pet, ox: 0, oy: -68, dir: 'down' }
     ];
       for (const s of campSlots) {
@@ -5107,7 +5653,7 @@
 
       const bannerEl = $('banner');
       if (bannerEl) {
-        bannerEl.textContent = '🔥 캠프파이어 휴식 시간 (전투/대화 일시 정지)';
+        bannerEl.textContent = '🔥 캠프파이어 휴식 시간';
         bannerEl.classList.add('show');
       }
       const p = project(party[0].x, party[0].y);
@@ -5582,7 +6128,7 @@
     }
 
     if (mage.stun <= 0) {
-      const mageTarget = findAttackableInRange(mage.x, mage.y, MAGE_RANGE * (titheTimer > 0 ? 1.5 : 1.0));
+      const mageTarget = findAttackableInRange(mage.x, mage.y, MAGE_RANGE * (titheTimer > 0 ? 1.5 * 1.3 : 1.0)); // 십일조 타임 중에만 사정거리 1.5배 -> 거기서 30% 더 (1.95배)
       if (mageTarget) {
         if (shincheonjiExplosionPurchased && shincheonjiExplosionCooldown <= 0) {
           shincheonjiExplosionCooldown = 25.0;
@@ -5663,18 +6209,38 @@
         }
       }
 
-      let nearestMember = warrior, d = Infinity;
+      let nearestMember = warrior, d = Infinity, tauntApplied = false;
       if (skillTauntTarget && party.includes(skillTauntTarget)) {
         const td = Math.hypot(skillTauntTarget.x - m.x, skillTauntTarget.y - m.y);
         if (td < 380) {
           nearestMember = skillTauntTarget;
           d = td;
+          tauntApplied = true;
         }
       }
       if (d === Infinity) {
         for (const member of [...party, ...dummies]) {
           const md = Math.hypot(member.x - m.x, member.y - m.y);
           if (md < d) { d = md; nearestMember = member; }
+        }
+      }
+      // 일반 몬스터: 적을 발견할 때 10% 확률로 가장 가까운 대상이 아닌 아무 캐릭터(고양이 제외)/화면 안 더미를 노린다 (도발 중이어도 적용)
+      if (!m.elite && !m.boss) {
+        if (m.state === undefined || m.state === 'wander') m.altRoll = undefined;
+        const altOk = c => c && (party.includes(c) || (dummies.includes(c) && !isOffScreen(c.x, c.y)));
+        if (m.altRoll === undefined && d < m.sight) {
+          m.altRoll = Math.random() < 0.10;
+          m.altTarget = null;
+          if (m.altRoll) {
+            const cands = [...party, ...dummies].filter(altOk);
+            if (cands.length) m.altTarget = cands[Math.floor(Math.random() * cands.length)];
+          }
+        }
+        if (m.altRoll && m.altTarget && altOk(m.altTarget)) {
+          nearestMember = m.altTarget;
+          d = Math.hypot(m.altTarget.x - m.x, m.altTarget.y - m.y);
+        } else if (m.altRoll && m.altTarget) {
+          m.altTarget = null; // 대상이 사라지거나 화면 밖이면 기본 타겟팅으로 복귀
         }
       }
 
@@ -7053,13 +7619,14 @@
 
     ctx.restore(); // 배쉬 앞돌기 회전 끝 (이름표와 아이콘은 회전하지 않음)
 
+    if (!campfireActive) { // 캠프파이어 중 이름 숨김
     ctx.save();
-    ctx.font = 'bold 8.5px sans-serif';
+    ctx.font = 'bold 9.5px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.lineJoin = 'round';
-    ctx.lineWidth = 2.8;
-    ctx.strokeStyle = '#020617';
+    ctx.lineWidth = 3.6;
+    ctx.strokeStyle = '#000000';
     ctx.strokeText(p.name, 0, -30 - bob);
     ctx.fillStyle = p.dummy ? '#ffffff' : (bubbleBorderColors[p.name] || '#f8fafc');
     ctx.fillText(p.name, 0, -30 - bob);
@@ -7070,13 +7637,14 @@
       ctx.scale(pulse, pulse);
       ctx.font = 'bold 6.5px sans-serif';
       ctx.textBaseline = 'middle';
-      ctx.lineWidth = 2.2;
-      ctx.strokeStyle = '#020617';
+      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = '#000000';
       ctx.strokeText('SPEED UP!', 0, 0);
       ctx.fillStyle = '#ffffff';
       ctx.fillText('SPEED UP!', 0, 0);
     }
     ctx.restore();
+    }
 
     if (isTithe) {
       const spAlpha = 0.35 + 0.35 * Math.abs(Math.sin(now * 16));
@@ -7102,10 +7670,10 @@
     ctx.restore();
   }
 
-  function drawZzzBadge(yOffset, phaseOffset = 0) {
+  function drawZzzBadge(yOffset, phaseOffset = 0, xOffset = 0) {
     const pulse = 0.72 + 0.45 * Math.sin(now * 5.2 + phaseOffset);
     ctx.save();
-    ctx.translate(0, yOffset);
+    ctx.translate(xOffset, yOffset);
     ctx.scale(pulse, pulse);
     ctx.font = 'bold 9px sans-serif';
     ctx.textAlign = 'center';
@@ -7122,17 +7690,17 @@
   function drawCampfireGroundGlow() {
     const fp = project(campfirePos.x, campfirePos.y);
     const sc = fp.scale * 1.15;
-    const glowR = (115 + Math.sin(now * 5.5) * 7) * sc;
+    const glowR = (104 + Math.sin(now * 5.5) * 6.4) * sc; // 바닥 타원 주황빛 크기 20% 축소 (130 -> 104)
     const tilt = 0.5; // 필드 원근감에 맞춘 세로 압축 비율
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.translate(fp.x, fp.y - 2 * sc);
     ctx.scale(1, tilt);
     const g = ctx.createRadialGradient(0, 0, 2, 0, 0, glowR);
-    g.addColorStop(0.0, 'rgba(255, 214, 140, 0.34)');
-    g.addColorStop(0.35, 'rgba(255, 160, 60, 0.24)');
-    g.addColorStop(0.65, 'rgba(249, 115, 22, 0.12)');
-    g.addColorStop(0.88, 'rgba(234, 88, 12, 0.04)');
+    g.addColorStop(0.0, 'rgba(255, 220, 150, 0.56)');
+    g.addColorStop(0.35, 'rgba(255, 165, 65, 0.42)');
+    g.addColorStop(0.65, 'rgba(249, 115, 22, 0.22)');
+    g.addColorStop(0.88, 'rgba(234, 88, 12, 0.08)');
     g.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -7177,6 +7745,38 @@
     ctx.restore();
   }
 
+  // 모닥불 연기 한 덩이 (회색, 가운데가 진하고 가장자리는 투명) - 한 번만 만들어 재사용
+  const smokePuffSprite = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0.0, 'rgba(196, 198, 204, 0.95)');
+    gr.addColorStop(0.5, 'rgba(172, 174, 180, 0.55)');
+    gr.addColorStop(1.0, 'rgba(150, 152, 158, 0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    return c;
+  })();
+  // 불꽃보다 조금 위에서 피어올라, 아래는 좁고 짙고 위로 갈수록 넓고 연해지며 바람에 살랑이는 연기
+  function drawCampfireSmoke() {
+    const N = 18, RISE = 112, SPEED = 0.13;
+    ctx.save();
+    for (let i = 0; i < N; i++) {
+      const t = (now * SPEED + i / N) % 1;           // 0(아래) -> 1(위)
+      const wob = ((i * 37) % 7 - 3) * 0.9 * t;       // 덩이마다 조금씩 다른 위치
+      // 위로 갈수록 크게 흔들리는 바람 + 한쪽으로 천천히 쏠림
+      const sway = Math.sin(now * 1.15 - t * 5.2) * (1.5 + t * 15) + Math.sin(now * 2.3 - t * 9 + i) * t * 4;
+      const x = sway + t * t * 12 + wob;
+      const y = -27 - t * RISE;
+      const r = 2.6 + t * 13;                          // 아래는 좁고 위는 넓게
+      const fadeIn = Math.min(1, t / 0.05);
+      ctx.globalAlpha = 0.62 * Math.pow(1 - t, 1.3) * fadeIn; // 아래는 짙고 위로 갈수록 연하게
+      ctx.drawImage(smokePuffSprite, x - r, y - r, r * 2, r * 2);
+    }
+    ctx.restore();
+  }
+
   function drawCampfire(x, y, s) {
     const p = project(x, y);
     const breeze = Math.sin(now * 4.2) * 3.2 + Math.sin(now * 7.8) * 1.4;
@@ -7211,6 +7811,20 @@
     ctx.closePath();
     ctx.fill();
 
+    // 불꽃 주변을 밝게 비추는 주황빛 (불꽃 크기에 맞춰 일렁임)
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const fireGlowR = 40 + Math.sin(now * 7.3) * 3;
+    const fgl = ctx.createRadialGradient(0, -8, 1, 0, -8, fireGlowR);
+    fgl.addColorStop(0.0, 'rgba(255, 200, 120, 0.50)');
+    fgl.addColorStop(0.45, 'rgba(255, 140, 50, 0.24)');
+    fgl.addColorStop(1.0, 'rgba(249, 115, 22, 0)');
+    ctx.fillStyle = fgl;
+    ctx.beginPath();
+    ctx.arc(0, -8, fireGlowR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
     ctx.fillStyle = 'rgba(253, 186, 116, 0.95)';
     ctx.beginPath();
     ctx.moveTo(-4, 0);
@@ -7227,6 +7841,8 @@
       ctx.fillRect(sx, sy, 1.4, 1.4);
     }
 
+    drawCampfireSmoke();
+
     ctx.restore();
   }
 
@@ -7238,51 +7854,90 @@
     ctx.filter = 'brightness(1.18) contrast(1.10)';
 
     ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-    ctx.beginPath(); ctx.ellipse(0, 1, act === 'sleep_bag' ? 16 : 9, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 1, act === 'sleep_bag' ? 12 : 9, 3.2, 0, 0, Math.PI * 2); ctx.fill();
 
     if (act === 'sleep_bag') {
       const breathe = Math.sin(now * 2.4 + p.name.length) * 0.45;
-      // 옆으로 누운 침낭 몸체
+      const rise = breathe; // 숨쉴 때 침낭이 살짝 오르내림
+      // 정면에서 본 모습: 침낭 속에 쏙 들어가 눈을 감고 자는 모습 (머리는 위, 발끝은 아래)
+      // 베개 (머리 뒤로 좌우에 살짝 보임)
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(-10.5, -17, 21, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // 침낭 몸체 (어깨는 넓고 발끝으로 갈수록 좁아지는 미라형)
       ctx.fillStyle = '#0f172a';
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.roundRect(-15, -9 - breathe * 0.4, 23, 9.5 + breathe * 0.4, 4.5);
+      ctx.moveTo(-8.6, -11 - rise * 0.5);
+      ctx.quadraticCurveTo(0, -13.5 - rise, 8.6, -11 - rise * 0.5);
+      ctx.lineTo(9.2, -5);
+      ctx.quadraticCurveTo(8.5, -0.5, 4.5, 0);
+      ctx.lineTo(-4.5, 0);
+      ctx.quadraticCurveTo(-8.5, -0.5, -9.2, -5);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // 침낭 윗덮개 (직업 색상)
+      // 이불 색(직업 색상) 안쪽 면
       ctx.fillStyle = p.tunic;
-      ctx.fillRect(-13.5, -7.8 - breathe * 0.3, 19, 6.8);
-      ctx.fillStyle = p.trim;
-      ctx.fillRect(4.5, -8.2 - breathe * 0.3, 2, 7.6);
-
-      // 옆으로 누운 머리 (옆모습)
-      ctx.fillStyle = '#090d16';
       ctx.beginPath();
-      ctx.roundRect(5.5, -13.5, 11, 12, 3);
+      ctx.moveTo(-7.2, -10.2 - rise * 0.5);
+      ctx.quadraticCurveTo(0, -12.4 - rise, 7.2, -10.2 - rise * 0.5);
+      ctx.lineTo(7.8, -5);
+      ctx.quadraticCurveTo(7.2, -1.6, 4, -1.2);
+      ctx.lineTo(-4, -1.2);
+      ctx.quadraticCurveTo(-7.2, -1.6, -7.8, -5);
+      ctx.closePath();
       ctx.fill();
-      // 옆얼굴 피부
-      ctx.fillStyle = '#fed7aa';
-      ctx.fillRect(8.5, -11.5, 7.5, 8.5);
-      // 옆모습 코 돌출
-      ctx.fillRect(15.5, -8.2, 1.8, 2.2);
-      // 옆모습 모자/머리카락
-      ctx.fillStyle = p.hat;
-      ctx.fillRect(5.5, -13.5, 6, 12);
-      ctx.fillRect(5.5, -13.5, 11.5, 3.2);
-      ctx.fillStyle = p.hair;
-      ctx.fillRect(6.5, -10.5, 3.2, 7);
-
-      // 옆모습 감은 눈
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 1.3;
+      // 접어 내린 윗단
+      ctx.fillStyle = p.trim;
       ctx.beginPath();
-      ctx.moveTo(11.5, -8.2);
-      ctx.lineTo(14.5, -8.2);
+      ctx.moveTo(-7.6, -10.4 - rise * 0.5);
+      ctx.quadraticCurveTo(0, -12.8 - rise, 7.6, -10.4 - rise * 0.5);
+      ctx.lineTo(7.7, -7.6 - rise * 0.3);
+      ctx.quadraticCurveTo(0, -9.6 - rise * 0.6, -7.7, -7.6 - rise * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      // 지퍼선 + 누빔 주름
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(0, -8.4); ctx.lineTo(0, -1.4);
+      ctx.moveTo(-6.6, -5.4); ctx.quadraticCurveTo(-3.3, -4.4, -0.8, -5.4);
+      ctx.moveTo(0.8, -5.4); ctx.quadraticCurveTo(3.3, -4.4, 6.6, -5.4);
       ctx.stroke();
 
-      drawZzzBadge(-17, p.name.length);
+      // 머리 (정면 얼굴, 눈 감음)
+      ctx.save();
+      ctx.translate(0, -18.5 - rise * 0.4);
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(-6.5, -6, 13, 12);
+      ctx.fillStyle = '#fed7aa';
+      ctx.fillRect(-5.2, -3.6, 10.4, 8.6);
+      ctx.fillStyle = p.hat;
+      ctx.fillRect(-6, -6, 12, 3.6);
+      ctx.fillStyle = p.hair;
+      ctx.fillRect(-6, -3, 2, 4.5);
+      ctx.fillRect(4, -3, 2, 4.5);
+      // 감은 눈 (편안한 곡선) + 볼터치 (입 없음)
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-3.8, -0.4); ctx.quadraticCurveTo(-2.2, 1.0, -0.8, -0.4);
+      ctx.moveTo(0.8, -0.4); ctx.quadraticCurveTo(2.4, 1.0, 3.8, -0.4);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(244, 114, 94, 0.35)';
+      ctx.fillRect(-4.8, 1.6, 2, 1.2);
+      ctx.fillRect(2.8, 1.6, 2, 1.2);
+      ctx.restore();
+
+      drawZzzBadge(-27, p.name.length, 13);
     } else if (act === 'eat_lunch') {
       ctx.fillStyle = '#451a03';
       ctx.fillRect(-6, -4, 5, 4);
@@ -7422,17 +8077,17 @@
       }
     }
 
-    if (!introActive) {
+    if (!introActive && !campfireActive) {
       ctx.save();
-      ctx.font = 'bold 8.5px sans-serif';
+      ctx.font = 'bold 9.5px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = 2.8;
-      ctx.strokeStyle = '#020617';
-      ctx.strokeText(p.name, 0, act === 'sleep_bag' ? -19 : -28);
+      ctx.lineWidth = 3.6;
+      ctx.strokeStyle = '#000000';
+      ctx.strokeText(p.name, 0, act === 'sleep_bag' ? -36 : -28);
       ctx.fillStyle = bubbleBorderColors[p.name] || '#f8fafc';
-      ctx.fillText(p.name, 0, act === 'sleep_bag' ? -19 : -28);
+      ctx.fillText(p.name, 0, act === 'sleep_bag' ? -36 : -28);
       ctx.restore();
     }
 
@@ -7507,21 +8162,31 @@
     const isRight = dir.includes('right');
     const eyeShiftX = isLeft ? -2.2 : isRight ? 2.2 : 0;
     const flash = m.flash > 0;
-    // 손진헌이 건 기절: 몬스터 몸통이 주황색
-    if (m.stunOrange && m.stun > 0 && !flash) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.1)';
+    // 사망: 옆으로 누운 모습으로 바닥에 눕고, 잠시 후 바닥 속으로 가라앉음 (바닥선 아래는 잘라냄)
+    const dying = m.deathFade !== undefined;
+    if (dying) {
+      ctx.beginPath();
+      ctx.rect(-240, -360, 480, 362);
+      ctx.clip();
+      const lieK = Math.min(1, m.deathFade / 0.12);
+      const lieEase = 1 - Math.pow(1 - lieK, 3);
+      const sinkK = Math.max(0, Math.min(1, (m.deathFade - MONSTER_DEATH_LIE) / MONSTER_DEATH_SINK));
+      ctx.translate(0, sinkK * sinkK * 22 + sinkK * 6);
+      ctx.translate(0, -7 * lieEase);
+      ctx.rotate((isLeft ? -1 : 1) * Math.PI / 2 * lieEase);
+    }
+    // 손진헌이 건 기절: 몬스터 몸통이 파란색 (플레이어 캐릭터가 기절했을 때와 같은 파란색)
+    if (m.stunOrange && m.stun > 0 && !flash) ctx.filter = 'blue-tint(1)';
 
-    if (m.boss) {
+    if (m.boss && !dying) {
       const bossPulse = 0.65 + 0.35 * Math.sin(now * 10 + m.id);
       ctx.save();
-      ctx.shadowColor = '#ef4444';
-      ctx.shadowBlur = 4;
       ctx.strokeStyle = `rgba(239, 68, 68, ${(0.22 + 0.13 * bossPulse).toFixed(2)})`;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.ellipse(0, 1.5, 15.5, 5.6, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.shadowBlur = 6;
       const bossTagY = -33 - b - Math.sin(now * 6 + m.id) * 1.2;
       // BOSS 표시는 절반 크기로
       ctx.translate(0, bossTagY - 2.6);
@@ -7543,11 +8208,15 @@
       ctx.restore();
     }
 
-    if (m.elite) {
+    if (m.elite && !dying) {
       const elitePulse = 0.72 + 0.28 * Math.sin(now * 8 + m.id);
       ctx.save();
-      ctx.shadowColor = '#ef4444';
-      ctx.shadowBlur = 7;
+      // [성능] shadowBlur 대신 굵고 옅은 테두리를 한 겹 더 그려 은은한 빛 번짐을 흉내
+      ctx.strokeStyle = `rgba(248, 68, 68, ${(0.16 * elitePulse).toFixed(2)})`;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 1.5, 13.5, 4.8, 0, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.fillStyle = `rgba(220, 38, 38, ${(0.22 + 0.16 * elitePulse).toFixed(2)})`;
       ctx.strokeStyle = `rgba(248, 68, 68, ${(0.72 + 0.28 * elitePulse).toFixed(2)})`;
       ctx.lineWidth = 1.5;
@@ -7561,16 +8230,18 @@
     ctx.save();
     const bossHpRatio = m.boss ? Math.max(0, m.hp / Math.max(1, m.maxHp)) : 1;
     const bossEnragedPulse = (Math.sin(now * 12 + m.id) + 1) * 0.5;
-    if (m.boss && bossHpRatio <= 0.30) {
+    if (m.boss && !dying && bossHpRatio <= 0.30) {
       const bossSizePulse = 1 + 0.20 * bossEnragedPulse;
       ctx.scale(bossSizePulse, bossSizePulse);
       ctx.filter = `brightness(${(1.65 + bossEnragedPulse * 0.65).toFixed(2)}) sepia(1) saturate(7) hue-rotate(315deg)`;
     }
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-    ctx.beginPath();
-    ctx.ellipse(0, 1.2, m.kind === 'golem' ? 12 : 10, 3.4, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (!dying) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.beginPath();
+      ctx.ellipse(0, 1.2, m.kind === 'golem' ? 12 : 10, 3.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     if (m.kind === 'goblin') {
       ctx.fillStyle = flash ? '#ffffff' : '#365314';
@@ -8056,9 +8727,13 @@
                 : m.kind === 'treant'
                   ? (-17 - b * 0.5)
                   : (-19.5 - b);
-        const twinkle = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(now * 17 + m.id));
-        ctx.shadowColor = '#ff1717';
-        ctx.shadowBlur = 9 + twinkle * 15;
+        const twinkle = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(now * 11.9 + m.id)); // 깜빡임 속도 30% 느리게 (17 -> 11.9)
+        // [성능] shadowBlur 대신 미리 만들어 둔 붉은 글로우 스프라이트를 눈 위치에 덧그림
+        const bgr = 8 + twinkle * 6;
+        ctx.globalAlpha = 0.55 * twinkle;
+        ctx.drawImage(eyeGlowRed, -3.2 + eyeShiftX * 0.8 - bgr, eyeY + 1 - bgr, bgr * 2, bgr * 2);
+        ctx.drawImage(eyeGlowRed, 3.2 + eyeShiftX * 0.8 - bgr, eyeY + 1 - bgr, bgr * 2, bgr * 2);
+        ctx.globalAlpha = 1;
         ctx.fillStyle = `rgba(255, 20, 20, ${twinkle.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(-3.2 + eyeShiftX * 0.8, eyeY + 1, 2.8, 0, Math.PI * 2);
@@ -8083,10 +8758,13 @@
               : m.kind === 'treant'
                 ? (-17 - b * 0.5)
                 : (-19.5 - b);
-      const eliteEyePulse = 0.50 + 0.50 * (0.5 + 0.5 * Math.sin(now * 15 + m.id));
+      const eliteEyePulse = 0.50 + 0.50 * (0.5 + 0.5 * Math.sin(now * 10.5 + m.id)); // 깜빡임 속도 30% 느리게 (15 -> 10.5)
       ctx.save();
-      ctx.shadowColor = '#ffffff';
-      ctx.shadowBlur = 7 + eliteEyePulse * 12;
+      const egr = 6 + eliteEyePulse * 5;
+      ctx.globalAlpha = 0.5 * eliteEyePulse;
+      ctx.drawImage(eyeGlowWhite, -3.2 + eyeShiftX * 0.8 - egr, eliteEyeY + 1 - egr, egr * 2, egr * 2);
+      ctx.drawImage(eyeGlowWhite, 3.2 + eyeShiftX * 0.8 - egr, eliteEyeY + 1 - egr, egr * 2, egr * 2);
+      ctx.globalAlpha = 1;
       ctx.fillStyle = `rgba(255, 255, 255, ${eliteEyePulse.toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(-3.2 + eyeShiftX * 0.8, eliteEyeY + 1, 2.5, 0, Math.PI * 2);
@@ -8098,6 +8776,7 @@
     ctx.filter = 'none';
     ctx.restore();
 
+    if (m.deathFade === undefined) { // 사망 중에는 체력바 숨김
     const hpRatio = Math.max(0, Math.min(1, m.hp / Math.max(1, m.maxHp)));
     const barW = m.boss ? 28 : (m.elite ? 24 : 18);
     const barH = m.boss ? 3.8 : (m.elite ? 3.4 : 2.6);
@@ -8109,6 +8788,7 @@
     ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
     ctx.lineWidth = 0.5;
     ctx.strokeRect(-barW * 0.5, barY, barW, barH);
+    }
 
     ctx.restore();
   }
@@ -8135,9 +8815,9 @@
       return Math.min(ridge, cap);
     };
     const layers = [
-      { baseAmp: 78, freq: 0.0024, fillTop: '#060d10', fillBot: '#020506', rim: 'rgba(78, 102, 110, 0.12)', fogAlpha: 0.23, parallax: 0.025, phase: 0.4 },
-      { baseAmp: 54, freq: 0.0046, fillTop: '#050a0c', fillBot: '#010404', rim: 'rgba(66, 88, 96, 0.11)', fogAlpha: 0.17, parallax: 0.065, phase: 2.1 },
-      { baseAmp: 36, freq: 0.0085, fillTop: '#030708', fillBot: '#010304', rim: 'rgba(54, 74, 82, 0.10)', fogAlpha: 0.13, parallax: 0.13, phase: 4.3 }
+      { baseAmp: 78, freq: 0.0024, fillTop: '#081215', fillBot: '#030708', rim: 'rgba(78, 102, 110, 0.14)', fogAlpha: 0.23, parallax: 0.025, phase: 0.4 },
+      { baseAmp: 54, freq: 0.0046, fillTop: '#060d10', fillBot: '#020506', rim: 'rgba(66, 88, 96, 0.13)', fogAlpha: 0.17, parallax: 0.065, phase: 2.1 },
+      { baseAmp: 36, freq: 0.0085, fillTop: '#040a0b', fillBot: '#010405', rim: 'rgba(54, 74, 82, 0.12)', fogAlpha: 0.13, parallax: 0.13, phase: 4.3 }
     ];
 
     ctx.save();
@@ -8390,9 +9070,9 @@
     currentHorizonY = horizon;
 
     const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-    sky.addColorStop(0, '#000104');
-    sky.addColorStop(.55, '#010307');
-    sky.addColorStop(1, '#020506');
+    sky.addColorStop(0, '#02050b');
+    sky.addColorStop(.55, '#040912');
+    sky.addColorStop(1, '#040a0d');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, safeW, safeH);
 
@@ -8420,8 +9100,8 @@
   // 지평선을 가리는 들쭉날쭉한 먼 숲 실루엣 (뒤: 옅고 작게, 앞: 짙고 크게)
   function drawHorizonForest(safeW, horizonY) {
     const rows = [
-      { y: -4, gap: 11, minH: 12, addH: 22, parallax: 0.10, color: '#02070a', seed: 1.7 },
-      { y: 12, gap: 15, minH: 14, addH: 30, parallax: 0.18, color: '#010305', seed: 5.3 }
+      { y: -4, gap: 11, minH: 12, addH: 22, parallax: 0.10, color: '#05101a', seed: 1.7 },
+      { y: 12, gap: 15, minH: 14, addH: 30, parallax: 0.18, color: '#030a0f', seed: 5.3 }
     ];
     const rand = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
     for (const row of rows) {
@@ -8468,17 +9148,17 @@
     const safeH = H > 0 ? H : 600;
     ctx.save();
     // 산에서 땅으로 어둠이 서서히 번지게 해 지평선의 일직선 경계를 없앤다.
-    const shadeDepth = Math.max(165, (safeH - horizonY) * 0.64);
+    const shadeDepth = Math.max(165, (safeH - horizonY) * 0.64) * 0.7; // 지평선 아래 어둠 폭 30% 축소 (지평선 쪽으로만)
     const shadeTop = horizonY - 80;
     const shadeSpan = shadeDepth + 80;
     const horizonShadow = ctx.createLinearGradient(0, shadeTop, 0, shadeTop + shadeSpan);
     const stop = y => (y + 80) / shadeSpan; // y: 지평선 기준 위치
     horizonShadow.addColorStop(0, 'rgba(2, 6, 8, 0)');
     horizonShadow.addColorStop(stop(-40), 'rgba(1, 4, 6, 0.45)');
-    horizonShadow.addColorStop(stop(0), 'rgba(1, 3, 5, 0.94)');
-    horizonShadow.addColorStop(stop(18), 'rgba(1, 3, 5, 0.96)');
-    horizonShadow.addColorStop(stop(shadeDepth * 0.32), 'rgba(2, 5, 7, 0.78)');
-    horizonShadow.addColorStop(stop(shadeDepth * 0.68), 'rgba(3, 8, 10, 0.36)');
+    horizonShadow.addColorStop(stop(0), 'rgba(1, 3, 5, 0.86)');
+    horizonShadow.addColorStop(stop(18), 'rgba(1, 3, 5, 0.88)');
+    horizonShadow.addColorStop(stop(shadeDepth * 0.32), 'rgba(2, 5, 7, 0.68)');
+    horizonShadow.addColorStop(stop(shadeDepth * 0.68), 'rgba(3, 8, 10, 0.30)');
     horizonShadow.addColorStop(1, 'rgba(3, 8, 10, 0)');
     ctx.fillStyle = horizonShadow;
     ctx.fillRect(0, shadeTop, safeW, shadeSpan);
@@ -8504,9 +9184,9 @@
     const outerR = Math.hypot(safeW * 0.62, safeH * 0.62);
     const innerR = outerR * 0.36;
     const vignette = ctx.createRadialGradient(cx, cy, innerR, cx, cy, outerR);
-    vignette.addColorStop(0.0, 'rgba(2, 5, 8, 0.20)');
-    vignette.addColorStop(0.65, 'rgba(2, 5, 8, 0.42)');
-    vignette.addColorStop(1.0, 'rgba(1, 3, 5, 0.66)');
+    vignette.addColorStop(0.0, 'rgba(2, 5, 8, 0.12)');
+    vignette.addColorStop(0.65, 'rgba(2, 5, 8, 0.26)');
+    vignette.addColorStop(1.0, 'rgba(1, 3, 5, 0.44)');
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, safeW, safeH);
 
@@ -8560,6 +9240,14 @@
     shadeRowCache.set(q, r);
     return r;
   }
+  const tileDecoX = new Float32Array(512), tileDecoK = new Uint8Array(512); // 한 줄의 타일 장식 임시 보관
+  function fillTileRun(col, ax, bx, cx, dx, ya, yb) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(ax, ya); ctx.lineTo(bx, ya); ctx.lineTo(cx, yb); ctx.lineTo(dx, yb);
+    ctx.closePath();
+    ctx.fill();
+  }
   function renderTerrain() {
     const safeW = W > 0 ? W : 800;
     const safeH = H > 0 ? H : 600;
@@ -8602,38 +9290,47 @@
       const rowCols = shadeAmt > 0.015 ? shadeRowColors(shadeAmt * 0.94) : TILE_BASE_STR;
       const row = tiles[y];
       let lastTileCol = null;
+      // [성능] 같은 줄에서 같은 색 타일이 이어지면 사다리꼴 하나로 합쳐 한 번에 칠함 (장식은 줄 끝에서 위에 덧그림)
+      let runCol = null, runAx = 0, runBx = 0, runCx = 0, runDx = 0;
+      let decoN = 0;
       for (let x = xStart; x < xEnd; x++) {
         const x0 = x * T - camera.x, x1 = x0 + T;
         const ax = halfW + x0 * sa, bx = halfW + x1 * sa;
         const cxp = halfW + x1 * sb, dxp = halfW + x0 * sb;
-        if (Math.max(ax, bx, cxp, dxp) < -40 || Math.min(ax, bx, cxp, dxp) > safeW + 40) continue;
+        if (Math.max(ax, bx, cxp, dxp) < -40 || Math.min(ax, bx, cxp, dxp) > safeW + 40) {
+          if (runCol !== null) { fillTileRun(runCol, runAx, runBx, runCx, runDx, ya, yb); runCol = null; }
+          continue;
+        }
         const t = row[x];
 
         const tc = rowCols[t] || rowCols[3];
-        if (tc !== lastTileCol) { ctx.fillStyle = tc; lastTileCol = tc; }
-        ctx.beginPath();
-        ctx.moveTo(ax, ya);
-        ctx.lineTo(bx, ya);
-        ctx.lineTo(cxp, yb);
-        ctx.lineTo(dxp, yb);
-        ctx.closePath();
-        ctx.fill();
-
-        const cellHash = (x * 73 + y * 37) & 63;
-        if ((t === 3 || t === 4) && cellHash === 0) {
-          ctx.fillStyle = 'rgba(10, 28, 18, 0.20)'; lastTileCol = null;
-          ctx.fillRect((ax + cxp) * 0.5, midY, 2, 1);
-        } else if ((t === 0 || t === 1) && (cellHash + Math.floor(now * 1.5)) % 24 === 0) {
-          ctx.fillStyle = 'rgba(42, 88, 110, 0.14)'; lastTileCol = null;
-          ctx.fillRect((ax + bx) * 0.5 - 2.5, midY, 5, 1);
-        }
-
-
         if (grid) {
+          if (tc !== lastTileCol) { ctx.fillStyle = tc; lastTileCol = tc; }
+          ctx.beginPath();
+          ctx.moveTo(ax, ya); ctx.lineTo(bx, ya); ctx.lineTo(cxp, yb); ctx.lineTo(dxp, yb);
+          ctx.closePath();
+          ctx.fill();
           ctx.strokeStyle = '#ffffff22';
           ctx.lineWidth = 1;
           ctx.stroke();
+        } else if (tc === runCol) {
+          runBx = bx; runCx = cxp; // 같은 색: 오른쪽 끝만 늘림
+        } else {
+          if (runCol !== null) fillTileRun(runCol, runAx, runBx, runCx, runDx, ya, yb);
+          runCol = tc; runAx = ax; runBx = bx; runCx = cxp; runDx = dxp;
         }
+
+        const cellHash = (x * 73 + y * 37) & 63;
+        if ((t === 3 || t === 4) && cellHash === 0) {
+          tileDecoX[decoN] = (ax + cxp) * 0.5; tileDecoK[decoN++] = 0;
+        } else if ((t === 0 || t === 1) && (cellHash + Math.floor(now * 1.5)) % 24 === 0) {
+          tileDecoX[decoN] = (ax + bx) * 0.5 - 2.5; tileDecoK[decoN++] = 1;
+        }
+      }
+      if (runCol !== null) fillTileRun(runCol, runAx, runBx, runCx, runDx, ya, yb);
+      for (let k = 0; k < decoN; k++) {
+        if (tileDecoK[k] === 0) { ctx.fillStyle = 'rgba(10, 28, 18, 0.20)'; ctx.fillRect(tileDecoX[k], midY, 2, 1); }
+        else { ctx.fillStyle = 'rgba(42, 88, 110, 0.14)'; ctx.fillRect(tileDecoX[k], midY, 5, 1); }
       }
     }
   }
@@ -8738,16 +9435,17 @@
   }
 
   // 캐릭터가 손에 든 라이트: 바라보는 방향 부채꼴, 멀어질수록 어두워짐 (바닥에 깔린 원근 투영)
-  const PARTY_LIGHT_RANGE = T * 4.6 * 1.2 * 1.2; // 빛이 닿는 거리
+  const PARTY_LIGHT_RANGE = T * 4.6 * 1.2 * 1.2 * 1.2 * 0.8; // 빛이 닿는 거리
   const PARTY_LIGHT_RANGE_SQ = PARTY_LIGHT_RANGE * PARTY_LIGHT_RANGE;
-  const PARTY_LIGHT_HALF = 0.66;                  // 부채꼴 반각(rad)
+  const PARTY_LIGHT_FWD = 52; // 손전등을 든 손 위치: 발밑에서 바라보는 방향으로 이만큼 앞에서 빛이 시작
+  const PARTY_LIGHT_HALF = 0.528;                 // 부채꼴 반각(rad)
   // (x, y) 지점이 파티원 손전등 부채꼴에 얼마나 들어와 있는지 0~1 (중심·가까울수록 1)
   function partyLightAt(x, y) {
     if (campfireActive || introActive) return 0;
     let total = 0;
     for (const m of party) {
       if (m.hp <= 0 || m.lightAng === undefined) continue;
-      const dx = x - m.x, dy = y - m.y;
+      const dx = x - (m.x + Math.cos(m.lightAng) * PARTY_LIGHT_FWD), dy = y - (m.y + Math.sin(m.lightAng) * PARTY_LIGHT_FWD);
       if (dx > PARTY_LIGHT_RANGE || dx < -PARTY_LIGHT_RANGE || dy > PARTY_LIGHT_RANGE || dy < -PARTY_LIGHT_RANGE) continue;
       const d2 = dx * dx + dy * dy;
       if (d2 > PARTY_LIGHT_RANGE_SQ) continue; // 거리 밖: sqrt/atan2 생략
@@ -8760,19 +9458,20 @@
         angF = Math.max(0, 1 - Math.abs(diff) / PARTY_LIGHT_HALF);
         angF = angF * angF * (3 - 2 * angF); // 가장자리 부드럽게
       }
-      const distF = Math.pow(1 - dist / PARTY_LIGHT_RANGE, 1.1);
+      const distF = Math.pow(1 - dist / PARTY_LIGHT_RANGE, 1.6);
       total += angF * distF;
     }
-    return Math.min(1, total * 1.15);
+    return Math.min(1, total * 1.35);
   }
 
   function drawPartyConeLights() {
     if (campfireActive || introActive) return;
     const RANGE = PARTY_LIGHT_RANGE;
     const SEGS = 16;
+    const NEAR_SEGS = 12;
     // 부채꼴 가장자리를 부드럽게: 폭이 조금씩 다른 8겹을 얇게 겹침 (각져 보이지 않도록)
     const LAYER_N = 5;
-    const LAYER_SPREAD = 0.525; // 가장 넓은 겹과 좁은 겹의 폭 차이(rad). 겹 수가 줄어도 전체 폭은 유지
+    const LAYER_SPREAD = 0.42; // 가장 넓은 겹과 좁은 겹의 폭 차이(rad). 겹 수가 줄어도 전체 폭은 유지
     const layers = [];
     for (let i = 0; i < LAYER_N; i++) layers.push([PARTY_LIGHT_HALF - i * (LAYER_SPREAD / (LAYER_N - 1)), 1.04 / LAYER_N]);
     party.forEach((member, idx) => {
@@ -8788,31 +9487,44 @@
       member.lightAng += diff * (1 - Math.exp(-9 * dtL)); // 방향 전환 시 부드럽게 회전
 
       const ang = member.lightAng;
-      const ax = member.x;   // 빛의 꼭지점: 캐릭터 발밑 정중앙 (그림자 아래 레이어)
-      const ay = member.y;
+      const ax = member.x + Math.cos(ang) * PARTY_LIGHT_FWD;   // 빛의 시작점: 발밑보다 앞쪽(손에 든 손전등 위치)
+      const ay = member.y + Math.sin(ang) * PARTY_LIGHT_FWD;
       const a0 = project(ax, ay);
       const far = project(ax + Math.cos(ang) * RANGE, ay + Math.sin(ang) * RANGE);
       if (Math.hypot(far.x - a0.x, far.y - a0.y) < 2) return;
+      if ((a0.x < -250 && far.x < -250) || (a0.x > W + 250 && far.x > W + 250) || (a0.y > H + 250 && far.y > H + 250)) return; // 화면 밖
       const flick = 0.95 + 0.05 * Math.sin(now * 7 + idx * 1.7);
 
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
+      // [성능] 모든 겹의 k 가 같아 그라디언트도 같음 -> 멤버당 한 번만 만들어 겹마다 재사용
+      let g = null;
       for (const [half, k] of layers) {
-        const g = ctx.createLinearGradient(a0.x, a0.y, far.x, far.y);
-        const base = k * 0.62 * 1.2 * 0.65 * 1.25 * flick; // 밝기 +20%, 조명빛 강도 -35%, 이후 +25%
+        if (!g) {
+        g = ctx.createLinearGradient(a0.x, a0.y, far.x, far.y);
+        const base = k * 0.62 * 1.2 * 0.65 * 1.25 * 1.4 * 0.8 * flick; // 밝기 +20%, 조명빛 강도 -35%, 이후 +25%, 이후 +40%, 이후 -20%
         // 노란기가 도는 따뜻한 주황빛, 멀어질수록 부드럽게 옅어짐
-        g.addColorStop(0.00, `rgba(255, 214, 128, ${base.toFixed(3)})`);
-        g.addColorStop(0.15, `rgba(255, 196, 104, ${(base * 0.78).toFixed(3)})`);
-        g.addColorStop(0.35, `rgba(255, 176, 78, ${(base * 0.50).toFixed(3)})`);
-        g.addColorStop(0.60, `rgba(252, 150, 48, ${(base * 0.24).toFixed(3)})`);
-        g.addColorStop(0.85, `rgba(245, 128, 30, ${(base * 0.07).toFixed(3)})`);
+        g.addColorStop(0.00, `rgba(255, 214, 128, ${(base * 0.75).toFixed(3)})`);
+        g.addColorStop(0.15, `rgba(255, 196, 104, ${(base * 0.58).toFixed(3)})`);
+        g.addColorStop(0.35, `rgba(255, 176, 78, ${(base * 0.32).toFixed(3)})`);
+        g.addColorStop(0.60, `rgba(252, 150, 48, ${(base * 0.10).toFixed(3)})`);
+        g.addColorStop(0.85, `rgba(245, 128, 30, ${(base * 0.02).toFixed(3)})`);
         g.addColorStop(1.00, 'rgba(240, 120, 24, 0)');
         ctx.fillStyle = g;
+        }
         ctx.beginPath();
-        ctx.moveTo(a0.x, a0.y);
+        // 먼 쪽 호
         for (let i = 0; i <= SEGS; i++) {
           const th = ang - half + (half * 2) * (i / SEGS);
           const pt = project(ax + Math.cos(th) * RANGE, ay + Math.sin(th) * RANGE);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        // 부채꼴 양 옆선이 작은 원에 접하도록 이어 붙여(물방울 모양) 시작 부분이 부드럽게 둥글게 이어짐
+        const r0 = 10 + 12 * (half / PARTY_LIGHT_HALF);
+        const th0 = ang + half + Math.PI / 2, th1 = ang - half - Math.PI / 2 + Math.PI * 2;
+        for (let i = 0; i <= NEAR_SEGS; i++) {
+          const th = th0 + (th1 - th0) * (i / NEAR_SEGS);
+          const pt = project(ax + Math.cos(th) * r0, ay + Math.sin(th) * r0);
           ctx.lineTo(pt.x, pt.y);
         }
         ctx.closePath();
@@ -8822,15 +9534,30 @@
     });
   }
 
+  // 보스/엘리트 눈 글로우용 스프라이트 (한 번만 만들어 drawImage 로 재사용)
+  function makeEyeGlow(r, g, b) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const g2 = c.getContext('2d');
+    const gr = g2.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, `rgba(${r},${g},${b},0.9)`);
+    gr.addColorStop(0.4, `rgba(${r},${g},${b},0.35)`);
+    gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    g2.fillStyle = gr;
+    g2.fillRect(0, 0, 32, 32);
+    return c;
+  }
+  const eyeGlowRed = makeEyeGlow(255, 23, 23), eyeGlowWhite = makeEyeGlow(255, 255, 255);
+
   // 더미 캐릭터 발밑 타원 조명: 손전등과 같은 색. 한 번만 만들어 두고 drawImage 로 재사용 (리소스 절약)
   const dummyGlowSprite = (() => {
     const c = document.createElement('canvas');
     c.width = c.height = 64;
     const g2 = c.getContext('2d');
     const g = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0.00, 'rgba(255, 214, 128, 0.85)');
-    g.addColorStop(0.35, 'rgba(255, 196, 104, 0.60)');
-    g.addColorStop(0.70, 'rgba(255, 176, 78, 0.28)');
+    g.addColorStop(0.00, 'rgba(255, 220, 140, 1.0)');
+    g.addColorStop(0.35, 'rgba(255, 200, 110, 0.80)');
+    g.addColorStop(0.70, 'rgba(255, 180, 82, 0.40)');
     g.addColorStop(1.00, 'rgba(240, 120, 24, 0)');
     g2.fillStyle = g;
     g2.fillRect(0, 0, 64, 64);
@@ -8860,7 +9587,9 @@
 
     const safeW = W > 0 ? W : 800;
     const safeH = H > 0 ? H : 600;
-    for (const o of objects) {
+    const lightN = OBJ_GRID_ON ? gatherNearObjects(objNearBufB, false) : objects.length;
+    for (let li = 0; li < lightN; li++) {
+      const o = OBJ_GRID_ON ? objects[objNearBufB[li]] : objects[li];
       if (!o.tall && o.type !== 'tree') continue;
       if (Math.abs(o.x - camera.x) > 540 || Math.abs(o.y - camera.y) > 460) continue;
       const p = project(o.x, o.y);
@@ -9151,7 +9880,7 @@
     const w = W > 0 ? W : 800;
     const h = H > 0 ? H : 600;
     ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(RES, 0, 0, RES, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, w, h);
@@ -9221,6 +9950,13 @@
 
     // 그림자 위에 나무와 수풀을 그려 그림자가 숲 아래 레이어에 놓이게 함
     drawIntroForest(w, h, fireX, fireY);
+
+    // 모닥불 연기: 캐릭터 뒤로 피어올라 위로 갈수록 넓고 연해짐 (인게임 캠프파이어와 같은 연기)
+    ctx.save();
+    ctx.translate(fireX, fireY);
+    ctx.scale(1.1, 1.1);
+    drawCampfireSmoke();
+    ctx.restore();
 
     // 실제 게임의 각진 픽셀 캐릭터 3명을 모닥불 주위에 배치
     const positions = [
@@ -9326,7 +10062,9 @@
     drawWorldLights();
 
     const list = [];
-    for (const o of objects) {
+    const nearN = OBJ_GRID_ON ? gatherNearObjects(objNearBufA, true) : objects.length;
+    for (let oi = 0; oi < nearN; oi++) {
+      const o = OBJ_GRID_ON ? objects[objNearBufA[oi]] : objects[oi];
       if (Math.abs(o.x - camera.x) > 540 || Math.abs(o.y - camera.y) > 460) continue;
       const p = project(o.x, o.y);
       if (p.x < -160 || p.x > safeW + 160 || p.y < -160 || p.y > safeH + 160) continue;
@@ -9342,7 +10080,7 @@
         const isNature = o.type === 'tree' || o.type === 'mountain' || o.type === 'rock' || o.type === 'weed';
         // 손전등 빛을 받으면 덜 어두워지고 연한 주황빛이 돎 (자연물 + 건물 모두)
         const objLit = partyLightAt(o.x, o.y);
-        const objDark = (isNature ? Math.max(hShade / 0.75, 0.40) : hShade / 0.75) * (1 - 0.5 * objLit);
+        const objDark = (isNature ? Math.max(hShade / 0.75, 0.40) : hShade / 0.75) * (1 - 0.7 * objLit); // 손전등을 받을수록 어둠을 크게 걷어냄
         drawWithSilhouette(objDark, alpha, () => {
         if (o.type === 'tree') {
           const [sx, sy] = buildingScale(p, o.tall);
@@ -9368,12 +10106,14 @@
       if (p.x < -140 || p.x > safeW + 140 || p.y < -140 || p.y > safeH + 140) continue;
       const hShade = getHorizonShadeFactor(p.y);
       const fadeInAlpha = Math.max(0, Math.min(1, (0.72 - hShade) / 0.1));
-      const deathAlpha = m.deathFade === undefined ? 1 : Math.max(0, 1 - m.deathFade / 2.0);
+      const deathAlpha = m.deathFade === undefined ? 1 : Math.max(0, 1 - Math.max(0, m.deathFade - MONSTER_DEATH_LIE) / MONSTER_DEATH_SINK);
       if (fadeInAlpha * deathAlpha <= 0.02) continue;
+      // 일반/엘리트 몬스터만 손전등 영향 (보스 제외). 오브젝트 효과의 40%
+      const monLit = m.boss ? 0 : partyLightAt(m.x, m.y) * 0.4;
       list.push({ y: m.y, draw: () => {
-        drawWithSilhouette(hShade / 0.62, fadeInAlpha * deathAlpha, () => {
-          monster(m, p.x, p.y, p.scale * 1.15 * (m.boss ? 5.0 : (m.elite ? 3.0 : 1)));
-        });
+        drawWithSilhouette((hShade / 0.62) * (1 - 0.7 * monLit), fadeInAlpha * deathAlpha, () => {
+          monster(m, p.x, p.y, p.scale * 1.15 * (m.boss ? 3.5 : (m.elite ? 2.5 : 1)));
+        }, monLit);
       }});
     }
 
@@ -9540,6 +10280,7 @@
       drawBuffWaves();
       drawAoeBursts();
       drawEliteStunZones();
+      drawRockBursts();
       drawMobileProtectionWaves();
 
       arrows.forEach(a => {
@@ -10053,7 +10794,7 @@
     }
     if (!campfireActive) drawAfterimages();
 
-    if (!introActive) {
+    if (!introActive && !campfireActive) { // 캠프파이어 중에는 이름/화살표/SPEED UP 숨김
       for (const pMember of party) {
         const pp = project(pMember.x, pMember.y);
         const isMobileProtBody = pMember.role === '전사' && mobileTotalProtectionTimer > 0;
@@ -10071,20 +10812,21 @@
         const riderLift = isSantafe ? (9 + horseBounce) : 0;
         const bob = ((moving && !isStun && !isSantafe) ? Math.abs(Math.sin(pMember.walk * .25)) * 2.5 : 0) + jumpLift + riderLift;
         const act = memberCampAction[pMember.name] || 'sit_fire';
-        const nameYOffset = campfireActive ? (act === 'sleep_bag' ? -19 : -28) : (-30 - bob);
+        const nameYOffset = campfireActive ? (act === 'sleep_bag' ? -36 : -28) : (-30 - bob);
         ctx.save();
         ctx.translate(pp.x, pp.y);
         ctx.scale(pp.scale * sizeMult, pp.scale * sizeMult);
-        ctx.font = 'bold 8.5px sans-serif';
+        ctx.font = 'bold 9.5px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
         ctx.lineJoin = 'round';
-        ctx.lineWidth = 2.8;
-        ctx.strokeStyle = '#020617';
+        ctx.lineWidth = 3.6;
+        ctx.strokeStyle = '#000000';
         ctx.strokeText(pMember.name, 0, nameYOffset);
         ctx.fillStyle = bubbleBorderColors[pMember.name] || '#f8fafc';
         ctx.fillText(pMember.name, 0, nameYOffset);
         // 고양이 버프 중: 이름 위에 작은 흰색 "SPEED UP!" (천천히 작아졌다 커졌다)
+        const shopArrowOn = shopBuffTimer > 0 && ['손진헌', '정재훈', '임원호'].includes(pMember.name);
         if (catBuffTimer > 0) {
           const pulse = 1 + 0.14 * Math.sin(now * 2.4);
           ctx.save();
@@ -10092,11 +10834,22 @@
           ctx.scale(pulse, pulse);
           ctx.font = 'bold 6.5px sans-serif';
           ctx.textBaseline = 'middle';
-          ctx.lineWidth = 2.2;
-          ctx.strokeStyle = '#020617';
+          ctx.lineWidth = 2.8;
+          ctx.strokeStyle = '#000000';
           ctx.strokeText('SPEED UP!', 0, 0);
           ctx.fillStyle = '#ffffff';
           ctx.fillText('SPEED UP!', 0, 0);
+          // 상점 버프 화살표: SPEED UP! 글자 바로 앞(왼쪽)
+          if (shopArrowOn) {
+            const tw = ctx.measureText('SPEED UP!').width;
+            drawShopBuffArrow(-(tw / 2) - 5, 0);
+          }
+          ctx.restore();
+        } else if (shopArrowOn) {
+          // SPEED UP! 이 없으면 원래대로 캐릭터 머리 중앙 위
+          ctx.save();
+          ctx.translate(0, nameYOffset - 14);
+          drawShopBuffArrow(0, 0);
           ctx.restore();
         }
         ctx.restore();
@@ -10205,7 +10958,9 @@
     }
   }
 
+  let realityEnding = false;
   function loop(ts) {
+    if (realityEnding) return;
     const dt = Math.min(.05, Math.max(0, (ts - last) / 1000));
     last = ts;
     now += dt;
@@ -10283,6 +11038,7 @@
     }, { passive: false });
   }
 
+  const bagModal = document.getElementById('bag-modal');
   const skillIconBtn = document.getElementById('skill-icon-btn');
   const skillModal = document.getElementById('skill-modal');
   const skillModalClose = document.getElementById('skill-modal-close');
@@ -10308,6 +11064,8 @@
   const shincheonjiExplosionPopup = document.getElementById('shincheonji-explosion-popup');
   const shincheonjiExplosionPurchaseButton = document.getElementById('shincheonji-explosion-purchase-button');
   const goldInsufficientMessage = document.getElementById('gold-insufficient-message');
+  const shopBuffPopup = document.getElementById('shop-buff-popup');
+  const shopBuffPurchaseButton = document.getElementById('shop-buff-purchase-button');
   const settingsIconBtn = document.getElementById('settings-icon-btn');
   const settingsModal = document.getElementById('settings-modal');
   function playClickSound() {
@@ -10315,15 +11073,57 @@
     sfxTone(620, 0.035, 'square', 0.018, 0.018);
   }
   const bagIconBtn = document.getElementById('bag-icon-btn');
-  if (bagIconBtn) bagIconBtn.addEventListener('click', () => playClickSound());
+  if (bagIconBtn && bagModal) {
+    bagIconBtn.addEventListener('click', () => {
+      playClickSound();
+      skillModal?.classList.remove('open');
+      shopModal?.classList.remove('open');
+      settingsModal?.classList.remove('open');
+      bagModal.classList.toggle('open');
+    });
+  } else if (bagIconBtn) bagIconBtn.addEventListener('click', () => playClickSound());
   if (settingsIconBtn && settingsModal) {
     settingsIconBtn.addEventListener('click', () => {
       playClickSound();
+      bagModal?.classList.remove('open');
       skillModal?.classList.remove('open');
       shopModal?.classList.remove('open');
       settingsModal.classList.toggle('open');
     });
   }
+
+  // ===== 가방창: 아이템 설명 팝업 =====
+  (function setupBagItems() {
+    const popup = document.getElementById('bag-item-popup');
+    const titleEl = document.getElementById('bag-item-popup-title');
+    const bodyEl = document.getElementById('bag-item-popup-body');
+    if (!bagModal || !popup || !titleEl || !bodyEl) return;
+    const items = [
+      { t: '손진헌의모험3', l: ['사전예약 쿠폰', 'jambam3430', '(보상: 200G)'] },
+      { t: 'ㄱ자 후레쉬', l: ['그지같은 밝기를 자랑한다.'] },
+      { t: '배변봉투', l: ['없으면 외출이 불가하다.'] },
+      { t: '드래곤 슬레이어(경량버전)', l: ['그것은 검이라고 하기에는 너무나 컸다.', '(엄청나게 크고, 두껍고, 가볍고, 그리고 조잡했다.)'] },
+      { t: '세븐스 드워프 제로\n(열화복각판)', l: ['풀 액티브! 꿰뚫어라!', '(제품의 성능은 실제와 다름)'] },
+      { t: '막대기', l: ['(셀룰로오스40% 리그닌30% 헤미셀룰로오스30%)'] },
+      { t: '체력회복제(증정)', l: ['(입이 없어 사용불가)'] }
+    ];
+    bagModal.addEventListener('click', e => {
+      const slot = e.target.closest('.bag-slot[data-item]');
+      if (!slot) return;
+      const it = items[Number(slot.dataset.item)];
+      if (!it) return;
+      playClickSound();
+      titleEl.textContent = it.t;
+      bodyEl.innerHTML = '';
+      for (const line of it.l) {
+        const d = document.createElement('div');
+        d.textContent = line;
+        bodyEl.appendChild(d);
+      }
+      popup.classList.add('show');
+    });
+    popup.addEventListener('click', () => popup.classList.remove('show'));
+  })();
 
   // ===== 설정창: 볼륨 조절 =====
   (function setupVolume() {
@@ -10364,6 +11164,37 @@
     setVolume(100);
   })();
 
+  // ===== 설정창: 혈당/혈압 막대 (장식용, 움직여도 아무 효과 없음) =====
+  document.querySelectorAll('.deco-slider').forEach(slider => {
+    const handle = slider.querySelector('.deco-handle');
+    const fill = slider.querySelector('.deco-fill');
+    const valueEl = slider.parentElement.querySelector('.deco-value');
+    function setV(v) {
+      v = Math.max(0, Math.min(100, Math.round(v)));
+      handle.style.left = v + '%';
+      fill.style.width = v + '%';
+      valueEl.textContent = v;
+      slider.setAttribute('aria-valuenow', String(v));
+    }
+    function fromPointer(e) {
+      const r = slider.getBoundingClientRect();
+      if (r.width <= 0) return;
+      setV(((e.clientX - r.left) / r.width) * 100);
+    }
+    slider.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      slider.classList.add('dragging');
+      try { slider.setPointerCapture(e.pointerId); } catch (err) {}
+      fromPointer(e);
+    });
+    slider.addEventListener('pointermove', e => {
+      if (slider.classList.contains('dragging')) fromPointer(e);
+    });
+    const end = () => slider.classList.remove('dragging');
+    slider.addEventListener('pointerup', end);
+    slider.addEventListener('pointercancel', end);
+  });
+
   // ===== 설정창: 쿠폰 입력 =====
   (function setupCoupon() {
     const openBtn = document.getElementById('coupon-open-button');
@@ -10373,6 +11204,7 @@
     const msg = document.getElementById('coupon-message');
     if (!openBtn || !popup || !input || !confirmBtn || !msg) return;
     let msgTimer = null;
+    let couponUsed = false; // jambam3430 은 1회만 사용 가능
     function showMsg(text) {
       msg.textContent = text;
       msg.classList.add('show');
@@ -10391,8 +11223,13 @@
       input.blur();
       popup.classList.remove('show');
       if (code.toLowerCase() === 'jambam3430') {
-        totalGold += 777;
-        showMsg('777G 를 얻었습니다!');
+        if (couponUsed) {
+          showMsg('이미 사용된 쿠폰입니다.');
+        } else {
+          couponUsed = true;
+          totalGold += 200;
+          showMsg('200G 를 얻었습니다!');
+        }
       } else {
         showMsg('잘못된 쿠폰 입니다!');
       }
@@ -10412,6 +11249,7 @@
   if (skillIconBtn && skillModal) {
     skillIconBtn.addEventListener('click', () => {
       playClickSound();
+      bagModal?.classList.remove('open');
       shopModal?.classList.remove('open');
       settingsModal?.classList.remove('open');
       skillModal.classList.add('open');
@@ -10426,6 +11264,7 @@
   if (shopIconBtn && shopModal) {
     shopIconBtn.addEventListener('click', () => {
       playClickSound();
+      bagModal?.classList.remove('open');
       skillModal?.classList.remove('open');
       settingsModal?.classList.remove('open');
       shopModal.classList.add('open');
@@ -10441,18 +11280,99 @@
   document.addEventListener('pointerdown', e => {
     const t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('#skill-modal, #shop-modal, #settings-modal, #skill-icon-btn, #shop-icon-btn, #settings-icon-btn, [id$="-popup"], #gold-insufficient-message, #coupon-message')) return;
+    if (t.closest('#bag-modal, #skill-modal, #shop-modal, #settings-modal, #bag-icon-btn, #skill-icon-btn, #shop-icon-btn, #settings-icon-btn, [id$="-popup"], .stat-popup, #gold-insufficient-message, #prereq-message, #coupon-message')) return;
     let closed = false;
-    for (const m of [skillModal, shopModal, settingsModal]) {
+    for (const m of [bagModal, skillModal, shopModal, settingsModal]) {
       if (m && m.classList.contains('open')) { m.classList.remove('open'); closed = true; }
     }
     if (closed) playClickSound();
   }, true);
+  // ===== 파티원 능력치 십자 파라메터 팝업 (손진헌 / 정재훈 / 임원호) =====
+  const statPopups = {};
+  (function buildStatPopups() {
+    const host = skillModal ? skillModal.parentElement : document.body;
+    const themes = {
+      red:    { c: '#ef4444', g: ['#fecaca', '#ef4444', '#991b1b'], area: 'rgba(239,68,68,0.22)', areaLine: '#f87171', grid: '#b45309', gridDim: '#57302a', axis: '#78350f', tick: '#450a0a', dot: '#fde68a', dotLine: '#7c2d12' },
+      green:  { c: '#22c55e', g: ['#bbf7d0', '#22c55e', '#166534'], area: 'rgba(34,197,94,0.22)', areaLine: '#4ade80', grid: '#15803d', gridDim: '#14532d', axis: '#166534', tick: '#052e16', dot: '#dcfce7', dotLine: '#14532d' },
+      yellow: { c: '#facc15', g: ['#fef9c3', '#facc15', '#a16207'], area: 'rgba(250,204,21,0.22)', areaLine: '#fde047', grid: '#a16207', gridDim: '#5b4710', axis: '#854d0e', tick: '#422006', dot: '#fef9c3', dotLine: '#713f12' }
+    };
+    const defs = {
+      '손진헌': { theme: 'red', desc: '한때 PD로 불리던 전설의 사나이<br>손진헌의모험2 에서 실종되었다가<br>최근 다시 현세로 돌아왔다.<br>(전사타입)', atk: 1, spd: 2, rng: 2, ctl: 3 },
+      '정재훈': { theme: 'green', desc: '정재훈이라고 쓰고<br>정스나라고 읽는다.<br>손진헌의모험1 에서 DLC캐릭터로<br>등장했다가 이번에 정식 참전했다.<br>(궁수타입)', atk: 3, spd: 3, rng: 1, ctl: 1 },
+      '임원호': { theme: 'yellow', desc: '알려진 정보가 없다.<br>(법사타입)', atk: 3, spd: 1, rng: 3, ctl: 1 }
+    };
+    const C = 130, MAX = 3, STEP_V = 28, STEP_H = 24;
+    const pt = (dir, v) => {
+      const d = (dir === 'up' || dir === 'down') ? STEP_V * v : STEP_H * v;
+      return dir === 'up' ? [C, C - d] : dir === 'down' ? [C, C + d] : dir === 'left' ? [C - d, C] : [C + d, C];
+    };
+    let n = 0;
+    for (const name of Object.keys(defs)) {
+      const df = defs[name], th = themes[df.theme], id = 'stat' + (n++);
+      const v = { up: df.atk, down: df.spd, left: df.rng, right: df.ctl };
+      let h = `<defs><linearGradient id="${id}-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${th.g[0]}"/><stop offset="0.5" stop-color="${th.g[1]}"/><stop offset="1" stop-color="${th.g[2]}"/></linearGradient>`
+        + `<filter id="${id}-f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+      for (let k = 1; k <= MAX; k++) {
+        const pts = ['up', 'right', 'down', 'left'].map(d => pt(d, k).join(',')).join(' ');
+        h += `<polygon points="${pts}" fill="none" stroke="${k === MAX ? th.grid : th.gridDim}" stroke-width="${k === MAX ? 1.4 : 1}" stroke-dasharray="${k === MAX ? '' : '3 3'}"/>`;
+      }
+      for (const d of ['up', 'down', 'left', 'right']) {
+        const [x2, y2] = pt(d, MAX);
+        h += `<line x1="${C}" y1="${C}" x2="${x2}" y2="${y2}" stroke="${th.axis}" stroke-width="1.5"/>`;
+      }
+      const area = ['up', 'right', 'down', 'left'].map(d => pt(d, v[d]).join(',')).join(' ');
+      h += `<polygon points="${area}" fill="${th.area}" stroke="${th.areaLine}" stroke-width="1.2" stroke-linejoin="round"/>`;
+      for (const d of ['up', 'down', 'left', 'right']) {
+        const [x2, y2] = pt(d, v[d]);
+        h += `<line x1="${C}" y1="${C}" x2="${x2}" y2="${y2}" stroke="url(#${id}-g)" stroke-width="9" stroke-linecap="round" filter="url(#${id}-f)"/>`;
+        h += `<circle cx="${x2}" cy="${y2}" r="4.5" fill="${th.dot}" stroke="${th.dotLine}" stroke-width="1.5"/>`;
+      }
+      const el = document.createElement('div');
+      el.className = 'stat-popup';
+      el.setAttribute('aria-label', name + ' 능력치 팝업');
+      el.innerHTML = `<div class="stat-popup-box" style="--stat-c:${th.c}">`
+        + '<canvas class="stat-popup-portrait" width="72" height="72"></canvas>'
+        + `<div class="stat-popup-title">${name}</div>`
+        + `<div class="stat-popup-desc">${df.desc}</div>`
+        + `<div class="stat-popup-wrap"><svg class="stat-popup-svg" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${h}</svg>`
+        + `<span class="stat-popup-label" style="left:50%;top:6.9%">공격</span>`
+        + `<span class="stat-popup-label" style="left:50%;top:93.1%">속도</span>`
+        + `<span class="stat-popup-label" style="left:10%;top:50%">범위</span>`
+        + `<span class="stat-popup-label" style="left:90%;top:50%">제어</span></div></div>`;
+      el.addEventListener('click', () => el.classList.remove('show'));
+      host.appendChild(el);
+      statPopups[df.theme] = el;
+      const pc = el.querySelector('.stat-popup-portrait');
+      const pm = party.find(m => m.name === name);
+      if (pc && pm) {
+        // 게임 속 캐릭터(머리·모자·튜닉) 그림을 확대해 반신 초상화로 그린다
+        const g = pc.getContext('2d');
+        const k = 3, ox = 36, oy = 90;
+        const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(ox + x * k, oy + y * k, w * k, h * k); };
+        R(-8, -16, 16, 12, '#090d16');      // 몸 외곽
+        R(-7, -15, 14, 10, pm.tunic);       // 튜닉
+        R(-7, -7, 14, 2, pm.trim);          // 허리띠(트림)
+        R(-8, -28, 16, 13, '#090d16');      // 머리 외곽
+        R(-6, -24, 12, 8, '#fed7aa');       // 얼굴
+        R(-3.5, -22, 2, 2.8, '#0f172a');    // 눈
+        R(2, -22, 2, 2.8, '#0f172a');
+        R(-7, -28, 14, 5, pm.hat);          // 모자
+        R(-7, -24, 2, 6, pm.hair);          // 옆머리
+        R(5, -24, 2, 6, pm.hair);
+      }
+    }
+  })();
+
   if (skillModal) {
     skillModal.addEventListener('click', e => {
       const icon = e.target.closest('.skill-member-icon, .skill-member-sub-icon');
       if (!icon) return;
       playClickSound();
+      if (icon.classList.contains('skill-member-icon')) {
+        const key = icon.classList.contains('skill-member-red') ? 'red' : icon.classList.contains('skill-member-green') ? 'green' : 'yellow';
+        statPopups[key]?.classList.add('show');
+        return;
+      }
       if (icon.classList.contains('skill-member-sub-icon')) {
         const redIcons = skillModal.querySelectorAll('.skill-member-column:first-child .skill-member-sub-icon');
         const greenIcons = skillModal.querySelectorAll('.skill-member-column:nth-child(2) .skill-member-sub-icon');
@@ -10478,6 +11398,76 @@
         }
       }
     });
+  }
+  // 상점창 첫 번째 화살표 아이콘 -> 능력치 상승 구매 팝업
+  if (shopModal) {
+    shopModal.addEventListener('click', e => {
+      const slot = e.target.closest('.bag-slot-gray');
+      if (!slot) return;
+      const grays = shopModal.querySelectorAll('.bag-slot-gray');
+      if (slot === grays[0]) {
+        playClickSound();
+        shopBuffPopup?.classList.add('show');
+      } else if (slot === grays[1]) {
+        playClickSound();
+        document.getElementById('devil-key-popup')?.classList.add('show');
+      }
+    });
+  }
+  if (shopBuffPopup) {
+    shopBuffPopup.addEventListener('click', () => shopBuffPopup.classList.remove('show'));
+  }
+  if (shopBuffPurchaseButton) {
+    shopBuffPurchaseButton.addEventListener('click', e => {
+      e.stopPropagation();
+      if (totalGold >= 100) {
+        totalGold -= 100;
+        shopBuffTimer = SHOP_BUFF_DURATION; // 3분 (재구매 시 3분으로 갱신)
+        shopCoinJingleSound();
+        shopBuffPopup?.classList.remove('show');
+      } else {
+        playClickSound();
+        shopBuffPopup?.classList.remove('show');
+        goldInsufficientMessage?.classList.add('show');
+        setTimeout(() => goldInsufficientMessage?.classList.remove('show'), 1500);
+      }
+    });
+  }
+  // 악마의 열쇠: 50000G 소지 시 차감 후 게임 종료 연출
+  const devilKeyPopup = document.getElementById('devil-key-popup');
+  const devilKeyPurchaseButton = document.getElementById('devil-key-purchase-button');
+  if (devilKeyPopup) devilKeyPopup.addEventListener('click', () => devilKeyPopup.classList.remove('show'));
+  if (devilKeyPurchaseButton) {
+    devilKeyPurchaseButton.addEventListener('click', e => {
+      e.stopPropagation();
+      if (totalGold >= 50000) {
+        totalGold -= 50000;
+        devilKeyPopup?.classList.remove('show');
+        returnToReality();
+      } else {
+        playClickSound();
+        devilKeyPopup?.classList.remove('show');
+        goldInsufficientMessage?.classList.add('show');
+        setTimeout(() => goldInsufficientMessage?.classList.remove('show'), 1500);
+      }
+    });
+  }
+  function returnToReality() {
+    realityEnding = true; // 게임 루프 정지
+    sound = false;
+    try { if (bgmTimer) clearInterval(bgmTimer); bgmTimer = null; } catch (e) {}
+    try { stopCampfireMusic(); } catch (e) {}
+    try { if (masterGain && audio) { masterGain.gain.cancelScheduledValues(audio.currentTime); masterGain.gain.value = 0; } } catch (e) {}
+    try { if (audio && audio.suspend) audio.suspend(); } catch (e) {}
+    const scr = document.createElement('div');
+    scr.id = 'reality-return-screen';
+    scr.textContent = '현실로 돌아갑니다.';
+    document.body.appendChild(scr);
+    setTimeout(() => {
+      try { window.close(); } catch (e) {}
+      // 브라우저가 스크립트로 연 창이 아니면 close가 막힐 수 있어 빈 페이지로 이동
+      setTimeout(() => { try { location.replace('about:blank'); } catch (e) {} }, 300);
+    }, 10000);
   }
   if (holyThunderPurchaseButton) {
     holyThunderPurchaseButton.addEventListener('click', e => {
@@ -10515,6 +11505,15 @@
       }
     });
   }
+  const prereqMessage = document.getElementById('prereq-message');
+  let prereqTimer = null;
+  function showPrereqMessage(popupEl) {
+    popupEl?.classList.remove('show');
+    if (!prereqMessage) return;
+    prereqMessage.classList.add('show');
+    clearTimeout(prereqTimer);
+    prereqTimer = setTimeout(() => prereqMessage.classList.remove('show'), 1500);
+  }
   if (bashPurchaseButton) {
     bashPurchaseButton.addEventListener('click', e => {
       e.stopPropagation();
@@ -10537,6 +11536,7 @@
     ridingTucsonPurchaseButton.addEventListener('click', e => {
       e.stopPropagation();
       playClickSound();
+      if (!bashPurchased) { showPrereqMessage(ridingTucsonPopup); return; }
       if (totalGold >= 1000) {
         totalGold -= 1000;
         ridingTucsonPurchased = true;
@@ -10556,6 +11556,7 @@
     summonDaemulKingPurchaseButton.addEventListener('click', e => {
       e.stopPropagation();
       playClickSound();
+      if (!tripleArrowPurchased) { showPrereqMessage(summonDaemulKingPopup); return; }
       if (totalGold >= 1000) {
         totalGold -= 1000;
         summonDaemulKingPurchased = true;
@@ -10576,6 +11577,7 @@
     titheTimePurchaseButton.addEventListener('click', e => {
       e.stopPropagation();
       playClickSound();
+      if (!holyThunderPurchased) { showPrereqMessage(titheTimePopup); return; }
       if (totalGold >= 1000) {
         totalGold -= 1000;
         titheTimePurchased = true;
@@ -10615,6 +11617,7 @@
     mobileTotalProtectionPurchaseButton.addEventListener('click', e => {
       e.stopPropagation();
       playClickSound();
+      if (!ridingTucsonPurchased) { showPrereqMessage(mobileTotalProtectionPopup); return; }
       if (totalGold >= 1500) {
         totalGold -= 1500;
         mobileTotalProtectionPurchased = true;
@@ -10634,6 +11637,7 @@
     diamondRefillAttackPurchaseButton.addEventListener('click', e => {
       e.stopPropagation();
       playClickSound();
+      if (!summonDaemulKingPurchased) { showPrereqMessage(diamondRefillAttackPopup); return; }
       if (totalGold >= 1500) {
         totalGold -= 1500;
         diamondRefillAttackPurchased = true;
@@ -10653,6 +11657,7 @@
     shincheonjiExplosionPurchaseButton.addEventListener('click', e => {
       e.stopPropagation();
       playClickSound();
+      if (!titheTimePurchased) { showPrereqMessage(shincheonjiExplosionPopup); return; }
       if (totalGold >= 1500) {
         totalGold -= 1500;
         shincheonjiExplosionPurchased = true;
